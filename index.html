@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>YeniNailArt Lash&Brow - Agenda tu cita</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Variables y Estilos Base --- */
+        :root {
+            --primary: #000000; /* Negro */
+            --accent: #d4af37; /* Dorado */
+            --accent-hover: #bfa02e;
+            --bg: #ffffff; /* Fondo Blanco */
+            --text: #333333;
+            --text-light: #777777;
+            --border: #dddddd;
+            --success: #28a745;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px; /* Espacio para botón flotante */
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* Fondo del Logo */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://i.ibb.co/19dGq0R/image-0.png') no-repeat center center;
+            background-size: 30%; /* Ajusta el tamaño del logo */
+            opacity: 0.05; /* Muy tenue */
+            z-index: -1;
+        }
+
+        /* --- Header --- */
+        header {
+            background: var(--primary);
+            color: var(--accent);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: 1px; }
+        header p { font-size: 0.9rem; color: #fff; margin-top: 5px; }
+
+        /* --- Vistas --- */
+        .view { display: none; padding: 20px; max-width: 500px; margin: 0 auto; }
+        .view.active { display: block; }
+
+        /* --- Pantalla de Inicio --- */
+        #inicio-view { text-align: center; padding-top: 60px; }
+        #inicio-view h2 { color: var(--primary); font-size: 2rem; margin-bottom: 10px; }
+        #inicio-view p { color: var(--text-light); margin-bottom: 40px; }
+        
+        .btn-main {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--primary);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-main:hover { background: var(--accent-hover); transform: translateY(-2px); }
+
+        /* --- Calendario Semanal --- */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        #mes-anio { font-weight: 600; font-size: 1.1rem; color: var(--primary); }
+        .nav-btn { background: none; border: 1px solid var(--border); padding: 5px 10px; border-radius: 5px; cursor: pointer; color: var(--primary); }
+        
+        .dias-semana-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .dia-header { font-size: 0.8rem; color: var(--text-light); font-weight: 400; }
+        
+        .dias-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        .dia-btn {
+            aspect-ratio: 1;
+            display: flex; align-items: center; justify-content: center;
+            background: #f9f9f9;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--primary);
+            transition: all 0.2s;
+        }
+        .dia-btn:not(.disabled):hover { background: var(--accent); color: var(--primary); border-color: var(--accent); }
+        .dia-btn.disabled { color: #ccc; cursor: not-allowed; background: #eee; }
+        .dia-btn.hoy { border: 2px solid var(--accent); font-weight: 700; }
+        .dia-btn.seleccionado { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* --- Lista de Horarios --- */
+        #lista-horarios { margin-top: 20px; }
+        .horario-item {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .horario-item:hover { border-color: var(--accent); }
+        .horario-item.ocupado { background: #f5f5f5; color: var(--text-light); cursor: not-allowed; border: 1px dashed var(--border); }
+        .horario-time { font-weight: 600; font-size: 1.1rem; }
+        .horario-estado { font-size: 0.9rem; }
+        .horario-item:not(.ocupado) .horario-estado { color: var(--success); font-weight: 600; }
+
+        /* --- Formulario de Reserva --- */
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; margin-bottom: 5px; font-weight: 500; color: var(--primary); }
+        .form-input {
+            width: 100%; padding: 12px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 1rem;
+        }
+        .form-input:focus { outline: none; border-color: var(--accent); }
+        
+        .servicio-card, .adicional-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer;
+        }
+        .servicio-card.seleccionado, .adicional-card.seleccionado {
+            border-color: var(--accent); background-color: #fffcf0;
+        }
+        .servicio-info h3 { font-size: 1rem; }
+        .servicio-info p { font-size: 0.9rem; color: var(--text-light); }
+        .servicio-precio { font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+
+        .adicional-card { padding: 10px 15px; }
+        .adicional-card h4 { font-size: 0.9rem; }
+
+        .resumen-box {
+            background: #f9f9f9; border-radius: 10px;
+            padding: 20px; margin-top: 20px;
+        }
+        .resumen-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; }
+        .resumen-total {
+            display: flex; justify-content: space-between;
+            font-weight: 700; font-size: 1.2rem;
+            margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--border);
+            color: var(--primary);
+        }
+
+        /* --- Panel Admin --- */
+        #admin-login-view { max-width: 300px; margin: 50px auto; text-align: center; }
+        #admin-panel-view { max-width: 600px; }
+        .admin-nav {
+            display: flex; gap: 10px; margin-bottom: 20px;
+            overflow-x: auto; padding-bottom: 5px;
+        }
+        .admin-nav-btn {
+            padding: 8px 15px; background: #eee; border: none; border-radius: 5px;
+            cursor: pointer; white-space: nowrap; font-size: 0.9rem;
+        }
+        .admin-nav-btn.active { background: var(--accent); color: var(--primary); }
+
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+
+        .cita-admin-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 10px;
+            padding: 15px; margin-bottom: 10px;
+        }
+        .cita-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: 600; }
+        .cita-acciones { margin-top: 10px; display: flex; gap: 10px; }
+        .btn-admin { padding: 5px 10px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; border: none; }
+        .btn-eliminar { background: #dc3545; color: white; }
+        .btn-whatsapp { background: var(--success); color: white; }
+
+        .horario-config-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-bottom: 10px; }
+
+        /* --- Generales --- */
+        .hidden { display: none !important; }
+        .error-msg { color: #dc3545; font-size: 0.8rem; margin-top: 5px; display: none; }
+        
+        /* Botón flotante Admin */
+        #btn-flotante-admin {
+            position: fixed; bottom: 20px; right: 20px;
+            background: var(--primary); color: var(--accent);
+            width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2); cursor: pointer;
+            font-size: 0.8rem; z-index: 100;
+        }
+
+        /* Loading overlay */
+        #loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9); display: flex;
+            flex-direction: column; gap: 15px;
+            align-items: center; justify-content: center; z-index: 1000;
+        }
+        .spinner {
+            width: 40px; height: 40px; border: 4px solid var(--border);
+            border-top: 4px solid var(--accent); border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- Loading -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <p>Cargando agenda...</p>
+    </div>
+
+    <header>
+        <h1>YeniNailArt Lash&Brow</h1>
+        <p>El arte de resaltar tu esencia.</p>
+    </header>
+
+    <!-- *** VISTA DE INICIO (CLIENTE) *** -->
+    <div id="inicio-view" class="view active">
+        <h2>¡Bienvenida!</h2>
+        <p>Agenda tu cita fácilmente.</p>
+        <button class="btn-main" onclick="app.irACalendario()">Agenda tu cita</button>
+    </div>
+
+    <!-- *** VISTA DEL CALENDARIO (CLIENTE) *** -->
+    <div id="calendario-view" class="view">
+        <div class="calendar-header">
+            <button class="nav-btn" onclick="app.cambiarMes(-1)">Anterior</button>
+            <span id="mes-anio"></span>
+            <button class="nav-btn" onclick="app.cambiarMes(1)">Siguiente</button>
+        </div>
+        <div class="dias-semana-grid">
+            <div class="dia-header">Lun</div><div class="dia-header">Mar</div><div class="dia-header">Mié</div>
+            <div class="dia-header">Jue</div><div class="dia-header">Vie</div><div class="dia-header">Sáb</div>
+            <div class="dia-header">Dom</div>
+        </div>
+        <div id="dias-grid" class="dias-grid"></div>
+        <div id="lista-horarios"></div>
+    </div>
+
+    <!-- *** VISTA DEL FORMULARIO (CLIENTE) *** -->
+    <div id="formulario-view" class="view">
+        <h2 style="margin-bottom: 20px; color: var(--primary);">Detalles de la cita</h2>
+        <p style="margin-bottom: 15px; color: var(--text-light);">Selecciona los servicios para <strong id="resumen-fecha-hora"></strong></p>
+
+        <div id="servicios-lista"></div>
+
+        <div style="margin-top: 15px;">
+            <label class="form-label">¿Te realizarás retiro de sistema anterior? (+<span id="precio-retiro"></span>$)</label>
+            <div id="retiro-card" class="adicional-card" onclick="app.toggleRetiro()">
+                <h4>Retiro completo</h4>
+                <span class="servicio-precio">+$<span id="precio-retiro-valor"></span></span>
+            </div>
+        </div>
+
+        <div class="resumen-box">
+            <div class="resumen-row"><span>Subtotal</span><span id="resumen-subtotal">0$</span></div>
+            <div class="resumen-row"><span>Retiro</span><span id="resumen-retiro">0$</span></div>
+            <div class="resumen-total"><span>Total</span><span id="resumen-total">0$</span></div>
+            <div class="resumen-total" style="color: var(--success); font-size: 1rem;"><span>Abono 50% (Pago Móvil)</span><span id="resumen-abono">0$</span></div>
+        </div>
+
+        <div class="form-group" style="margin-top: 20px;">
+            <label class="form-label">Nombre y Apellido</label>
+            <input type="text" id="cliente-nombre" class="form-input" placeholder="Ej. Maria Gonzalez">
+            <p id="error-nombre" class="error-msg">Por favor ingresa tu nombre.</p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Teléfono (WhatsApp)</label>
+            <input type="tel" id="cliente-telefono" class="form-input" placeholder="Ej. 04121234567">
+            <p id="error-telefono" class="error-msg">Por favor ingresa un teléfono válido.</p>
+        </div>
+
+        <button class="btn-main" style="width: 100%; margin-top: 20px;" onclick="app.finalizarReserva()">Confirmar Cita y Pagar Abono</button>
+        <button class="nav-btn" style="width: 100%; margin-top: 10px;" onclick="app.irACalendario()">Volver</button>
+    </div>
+
+    <!-- *** VISTA DE CONFIRMACIÓN *** -->
+    <div id="confirmacion-view" class="view" style="text-align: center; padding-top: 40px;">
+        <svg width="80" height="80" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="#28a745" stroke-width="6" fill="none" stroke-linecap="round" transform="rotate(-90 50 50)"><animate attributeName="stroke-dasharray" from="0 251.2" to="251.2 251.2" dur="0.8s" fill="freeze"/></circle><path fill="none" stroke="#28a745" stroke-width="6" stroke-linecap="round" d="M30 50l20 20 40-40"><animate attributeName="stroke-dasharray" from="0 100" to="100 100" dur="0.5s" begin="0.6s" fill="freeze"/></path></svg>
+        <h2 style="color: var(--success); margin-top: 20px;">¡Cita Agendada!</h2>
+        <p style="margin-top: 10px; font-size: 1.1rem;">Hola <strong id="conf-nombre"></strong>,</p>
+        <p style="margin-top: 10px;">Tu cita ha sido reservada para el <strong id="conf-fecha-hora"></strong>.</p>
+        <div class="resumen-box" style="text-align: left; margin-top: 20px;">
+            <div class="resumen-row"><span>Servicio:</span><strong id="conf-servicio"></strong></div>
+            <div class="resumen-row"><span>Monto Total:</span><strong id="conf-total"></strong></div>
+            <div class="resumen-row" style="color: var(--success);"><span>Abono 50% a pagar:</span><strong id="conf-abono"></strong></div>
+        </div>
+        <p style="margin-top: 20px; font-weight: 600;">Para confirmar definitivamente, debes realizar el Pago Móvil del 50%:</p>
+        <div class="resumen-box" style="background: #fff; border: 1px solid var(--accent);">
+            <p><strong>Datos Pago Móvil:</strong></p>
+            <p>CI: <span id="data-ci"></span></p>
+            <p>Tlf: <span id="data-tlf"></span></p>
+            <p>Banco: <span id="data-banco"></span></p>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.9rem; color: var(--text-light);">Una vez realizado el pago, presiona el botón para enviar el capture a WhatsApp.</p>
+        <button class="btn-main" style="width: 100%; margin-top: 10px; background: var(--success); color: #fff;" onclick="app.enviarWhatsApp()">Enviar Comprobante al WhatsApp</button>
+        <button class="nav-btn" style="width: 100%; margin-top: 20px;" onclick="app.volverAInicio()">Volver al inicio</button>
+    </div>
+
+    <!-- *** PANEL DE ADMINISTRACIÓN *** -->
+    <!-- Login -->
+    <div id="admin-login-view" class="view">
+        <h3 style="margin-bottom: 20px;">Iniciar Sesión Admin</h3>
+        <div class="form-group">
+            <input type="password" id="admin-pass" class="form-input" placeholder="Contraseña">
+            <p id="error-pass" class="error-msg">Contraseña incorrecta.</p>
+        </div>
+        <button class="btn-main" style="width: 100%;" onclick="admin.login()">Entrar</button>
+        <button class="nav-btn" style="width: 100%; margin-top: 10px;" onclick="app.volverAInicio()">Volver</button>
+    </div>
+
+    <!-- Panel -->
+    <div id="admin-panel-view" class="view">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>Panel Admin</h2>
+            <button class="nav-btn" onclick="admin.logout()">Cerrar Sesión</button>
+        </div>
+
+        <div class="admin-nav">
+            <button class="admin-nav-btn active" onclick="admin.mostrarSeccion('citas')">Citas Agendadas</button>
+            <button class="admin-nav-btn" onclick="admin.mostrarSeccion('horarios')">Horarios Regulares</button>
+            <button class="admin-nav-btn" onclick="admin.mostrarSeccion('diciembre')">Especial Diciembre</button>
+            <button class="admin-nav-btn" onclick="admin.mostrarSeccion('servicios')">Servicios y Precios</button>
+            <button class="admin-nav-btn" onclick="admin.mostrarSeccion('config')">Configuración Pago</button>
+        </div>
+
+        <!-- Sección Citas -->
+        <div id="admin-citas" class="admin-section active">
+            <h3>Citas Próximas</h3>
+            <div id="lista-citas-admin"></div>
+        </div>
+
+        <!-- Sección Horarios Regulares -->
+        <div id="admin-horarios" class="admin-section">
+            <h3>Configurar Horarios Regulares (Lun-Dom)</h3>
+            <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 15px;">Define cuántos turnos trabajas cada día de la semana.</p>
+            <div id="config-horarios-grid"></div>
+            <button class="btn-main" style="margin-top: 15px; font-size: 1rem;" onclick="admin.guardarHorarios()">Guardar Cambios Regulares</button>
+            
+            <h3 style="margin-top: 30px;">Bloquear Días Específicos</h3>
+            <div class="form-group" style="margin-top: 10px;">
+                <label class="form-label">Seleccionar fecha a bloquear</label>
+                <input type="date" id="admin-bloqueo-fecha" class="form-input">
+            </div>
+            <button class="btn-admin btn-eliminar" onclick="admin.bloquearDia()">Bloquear Día</button>
+            <p style="margin-top: 10px;">Días bloqueados: <span id="lista-bloqueos" style="font-size: 0.8rem;"></span></p>
+        </div>
+
+        <!-- Sección Diciembre -->
+        <div id="admin-diciembre" class="admin-section">
+            <h3>Configuración Especial Diciembre</h3>
+            <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 15px;">Define los turnos para Diciembre (anula los horarios regulares). El 24 y 31 son 2 turnos, el resto 3.</p>
+            <div class="horario-config-grid">
+                <span>Turnos diarios (excepto 24/31):</span>
+                <input type="number" id="diciembre-turnos-normal" class="form-input" value="3" style="padding: 5px; width: 60px;">
+            </div>
+            <button class="btn-main" style="margin-top: 15px; font-size: 1rem;" onclick="admin.guardarDiciembre()">Guardar Diciembre</button>
+        </div>
+
+        <!-- Sección Servicios -->
+        <div id="admin-servicios" class="admin-section">
+            <h3>Editar Servicios y Precios ($)</h3>
+            <div id="config-servicios-lista"></div>
+            <button class="btn-main" style="margin-top: 15px; font-size: 1rem;" onclick="admin.guardarServicios()">Guardar Precios</button>
+        </div>
+
+        <!-- Sección Config Pago -->
+        <div id="admin-config" class="admin-section">
+            <h3>Datos Pago Móvil (Abono 50%)</h3>
+            <div class="form-group">
+                <label class="form-label">Cédula (Ej. V12345678)</label>
+                <input type="text" id="pago-ci" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Teléfono</label>
+                <input type="text" id="pago-tlf" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Banco</label>
+                <input type="text" id="pago-banco" class="form-input">
+            </div>
+             <div class="form-group">
+                <label class="form-label">Número WhatsApp Recepción (Ej. 58412...) para enviar comprobante</label>
+                <input type="text" id="whatsapp-recepcion" class="form-input">
+            </div>
+            <button class="btn-main" style="margin-top: 15px; font-size: 1rem;" onclick="admin.guardarPago()">Guardar Datos Pago</button>
+        </div>
+
+    </div>
+
+    <!-- Botón Flotante Admin -->
+    <div id="btn-flotante-admin" onclick="app.irAAdmin()">Admin</div>
+
+    <script>
+        // --- CONFIGURACIÓN Y DATOS (Simulando Base de Datos Local en navegador) ---
+        const DB_KEY = 'YeniNailArt_DB_v3';
+
+        let db = localStorage.getItem(DB_KEY) ? JSON.parse(localStorage.getItem(DB_KEY)) : {
+            citas: [], // {id, fecha, hora, timestamp, servicio, total, abono, nombre, telefono, referencia}
+            horariosRegulares: [
+                { dia: 1, nombre: 'Lun', turnos: 3 }, // 9:00, 12:00, 15:00
+                { dia: 2, nombre: 'Mar', turnos: 3 },
+                { dia: 3, nombre: 'Mié', turnos: 3 },
+                { dia: 4, nombre: 'Jue', turnos: 3 },
+                { dia: 5, nombre: 'Vie', turnos: 3 },
+                { dia: 6, nombre: 'Sáb', turnos: 3 },
+                { dia: 0, nombre: 'Dom', turnos: 2 }  // 10:00, 13:00
+            ],
+            diciembre: { activo: false, turnosNormales: 3 },
+            bloqueos: [], // ['YYYY-MM-DD']
+            servicios: [
+                { id: 'sem', nombre: 'Esmaltado Semipermanente', precio: 12, tipo: 'sistema' },
+                { id: 'jelly', nombre: 'Sistema Jelly Tips', precio: 14, tipo: 'sistema' },
+                { id: 'gel', nombre: 'Sistema Gel', precio: 15, tipo: 'sistema' },
+                { id: 'poly', nombre: 'Sistema Polygel', precio: 15, tipo: 'sistema' },
+                { id: 'acri', nombre: 'Sistema Acrílico', precio: 18, tipo: 'sistema' },
+                { id: 'recu', nombre: 'Recubrimiento uña natural', precio: 14, tipo: 'sistema' },
+                { id: 'ojo', nombre: 'Ojo de gato', precio: 20, tipo: 'sistema' },
+                { id: 'pedi_esm', nombre: 'Pedicura + Esmaltado', precio: 8, tipo: 'sistema' },
+                { id: 'pedi_acri', nombre: 'Pedicura + Acripie', precio: 10, tipo: 'sistema' },
+                { id: 'cejas', nombre: 'Cejas', precio: 8, tipo: 'extra' },
+                { id: 'pest', nombre: 'Pestañas', precio: 8, tipo: 'extra' }
+            ],
+            pagoMovil: { ci: '', tlf: '', banco: '', whatsapp: '' },
+            adminPass: '1234' // Contraseña por defecto. SE DEBE CAMBIAR EN EL PANEL.
+        };
+
+        // --- FUNCIONES GLOBALES DE UTILIDAD ---
+        const guardarDB = () => localStorage.setItem(DB_KEY, JSON.stringify(db));
+        const formatPrice = (p) => `$${p}`;
+        const qs = (s) => document.querySelector(s);
+        const qsa = (s) => document.querySelectorAll(s);
+
+        // Generar horas base por turno
+        const getHorasBase = (numTurnos) => {
+            if (numTurnos === 3) return ['09:00', '12:00', '15:00'];
+            if (numTurnos === 2) return ['10:00', '13:00'];
+            return [];
+        };
+
+        // --- CLASE PRINCIPAL DE LA APLICACIÓN (CLIENTE) ---
+        class App {
+            constructor() {
+                this.fechaActual = new Date(); // Mes y año que se está visualizando
+                this.diaSeleccionado = null; // Objeto Date completo
+                this.horarioSeleccionado = null; // String 'HH:MM'
+                this.servicioSeleccionado = null; // Objeto servicio
+                this.retiroActivo = false;
+                this.totalCita = 0;
+                this.init();
+            }
+
+            init() {
+                setTimeout(() => {
+                    qs('#loading-overlay').style.display = 'none';
+                }, 500); // Carga rápida simulada
+            }
+
+            cambiarVista(id) {
+                qsa('.view').forEach(v => v.classList.remove('active'));
+                qs(`#${id}`).classList.add('active');
+                window.scrollTo(0,0);
+            }
+
+            volverAInicio() { this.cambiarVista('inicio-view'); }
+            irAAdmin() { this.cambiarVista('admin-login-view'); }
+
+            irACalendario() {
+                this.generarCalendario();
+                this.cambiarVista('calendario-view');
+            }
+
+            // --- LÓGICA CALENDARIO ---
+            generarCalendario() {
+                const mes = this.fechaActual.getMonth();
+                const anio = this.fechaActual.getFullYear();
+                const hoy = new Date();
+
+                qs('#mes-anio').textContent = this.fechaActual.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+                
+                const diasGrid = qs('#dias-grid');
+                diasGrid.innerHTML = '';
+
+                // Primer día del mes
+                let primerDia = new Date(anio, mes, 1).getDay(); 
+                primerDia = (primerDia === 0) ? 6 : primerDia - 1; // Ajustar Lunes=0, Domingo=6
+
+                // Días del mes anterior
+                const ultimoDiaMesAnterior = new Date(anio, mes, 0).getDate();
+                for (let i = 0; i < primerDia; i++) {
+                    const div = document.createElement('div');
+                    div.classList.add('dia-btn', 'disabled');
+                    div.textContent = ultimoDiaMesAnterior - primerDia + 1 + i;
+                    diasGrid.appendChild(div);
+                }
+
+                // Días del mes actual
+                const ultimoDia = new Date(anio, mes + 0, 0).getDate();
+                const diasMesActual = new Date(anio, mes + 1, 0).getDate();
+
+                for (let i = 1; i <= diasMesActual; i++) {
+                    const btn = document.createElement('button');
+                    btn.classList.add('dia-btn');
+                    btn.textContent = i;
+                    const fechaStr = `${anio}-${String(mes+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+                    
+                    // Deshabilitar pasado y bloqueos
+                    const fechaBtn = new Date(anio, mes, i);
+                    if (fechaBtn < hoy.setHours(0,0,0,0) || db.bloqueos.includes(fechaStr)) {
+                        btn.classList.add('disabled');
+                    } else {
+                        btn.onclick = () => this.seleccionarDia(i, btn);
+                        if (hoy.getDate() === i && hoy.getMonth() === mes && hoy.getFullYear() === anio) {
+                            btn.classList.add('hoy');
+                        }
+                    }
+                    diasGrid.appendChild(btn);
+                }
+            }
+
+            cambiarMes(delta) {
+                this.fechaActual.setMonth(this.fechaActual.getMonth() + delta);
+                this.generarCalendario();
+                qs('#lista-horarios').innerHTML = ''; // Limpiar horarios al cambiar mes
+            }
+
+            seleccionarDia(dia, btn) {
+                // Quitar selección anterior
+                qsa('.dia-btn').forEach(d => d.classList.remove('seleccionado'));
+                btn.classList.add('seleccionado');
+
+                const anio = this.fechaActual.getFullYear();
+                const mes = this.fechaActual.getMonth();
+                this.diaSeleccionado = new Date(anio, mes, dia);
+                this.horarioSeleccionado = null; // Resetear hora
+
+                this.generarHorarios(this.diaSeleccionado);
+            }
+
+            // --- LÓGICA HORARIOS ---
+            generarHorarios(fecha) {
+                const lista = qs('#lista-horarios');
+                lista.innerHTML = '';
+
+                const fechaStr = fecha.toISOString().split('T')[0];
+                const diaSemana = fecha.getDay(); // 0-6
+
+                // Determinar turnos (Especial Diciembre o Regulares)
+                let turnosDia = 0;
+                if (db.diciembre.activo && fecha.getMonth() === 11) { // Diciembre
+                    const es24_31 = (fecha.getDate() === 24 || fecha.getDate() === 31);
+                    turnosDia = es24_31 ? 2 : db.diciembre.turnosNormales;
+                } else {
+                    turnosDia = db.horariosRegulares.find(h => h.dia === diaSemana)?.turnos || 0;
+                }
+
+                const horasBase = getHorasBase(turnosDia);
+
+                if (horasBase.length === 0) {
+                    lista.innerHTML = '<p style="text-align:center; margin-top:20px; color:var(--text-light);">No trabajamos este día.</p>';
+                    return;
+                }
+
+                // Obtener citas ocupadas para este día
+                const citasOcupadas = db.citas.filter(c => c.fecha === fechaStr).map(c => c.hora);
+
+                horasBase.forEach(hora => {
+                    const item = document.createElement('div');
+                    item.classList.add('horario-item');
+                    
+                    const isOcupado = citasOcupadas.includes(hora);
+                    
+                    if (isOcupado) {
+                        item.classList.add('ocupado');
+                        item.innerHTML = `<span class="horario-time">${hora}</span><span class="horario-estado">Ocupado</span>`;
+                    } else {
+                        item.onclick = () => this.seleccionarHorario(hora, item);
+                        item.innerHTML = `<span class="horario-time">${hora}</span><span class="horario-estado">Disponible</span>`;
+                    }
+                    lista.appendChild(item);
+                });
+            }
+
+            seleccionarHorario(hora, item) {
+                qsa('.horario-item').forEach(i => i.style.border = '1px solid var(--border)');
+                item.style.border = '2px solid var(--accent)';
+                this.horarioSeleccionado = hora;
+                this.irAFormulario();
+            }
+
+            // --- LÓGICA FORMULARIO Y RESUMEN ---
+            irAFormulario() {
+                this.generarListaServicios();
+                this.actualizarResumen();
+                
+                const fechaF = this.diaSeleccionado.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+                qs('#resumen-fecha-hora').textContent = `${fechaF} a las ${this.horarioSeleccionado}`;
+                
+                // Precio retiro
+                qs('#precio-retiro-valor').textContent = 3; // Fijo 3$
+                
+                this.cambiarVista('formulario-view');
+            }
+
+            generarListaServicios() {
+                const lista = qs('#servicios-lista');
+                lista.innerHTML = '<h4>Selecciona el sistema principal</h4>';
+                
+                // Filtrar solo sistemas
+                const sistemas = db.servicios.filter(s => s.tipo === 'sistema');
+                sistemas.forEach(s => {
+                    const card = document.createElement('div');
+                    card.classList.add('servicio-card');
+                    card.id = `serv-${s.id}`;
+                    card.onclick = () => this.seleccionarServicio(s, card);
+                    card.innerHTML = `
+                        <div class="servicio-info">
+                            <h3>${s.nombre}</h3>
+                        </div>
+                        <div class="servicio-precio">${formatPrice(s.precio)}</div>
+                    `;
+                    lista.appendChild(card);
+                });
+
+                // Extras
+                lista.innerHTML += '<h4 style="margin-top: 15px;">Adicionales</h4>';
+                const extras = db.servicios.filter(s => s.tipo === 'extra');
+                extras.forEach(s => {
+                     const card = document.createElement('div');
+                    card.classList.add('adicional-card');
+                    card.id = `serv-${s.id}`;
+                    card.onclick = () => this.seleccionarExtra(s, card);
+                    card.innerHTML = `
+                        <h4>${s.nombre}</h4>
+                        <span class="servicio-precio">${formatPrice(s.precio)}</span>
+                    `;
+                    lista.appendChild(card);
+                });
+            }
+
+            seleccionarServicio(s, card) {
+                // Deseleccionar otros sistemas
+                qsa('.servicio-card').forEach(c => c.classList.remove('seleccionado'));
+                card.classList.add('seleccionado');
+                this.servicioSeleccionado = s;
+                this.actualizarResumen();
+            }
+            
+            seleccionarExtra(s, card) {
+                card.classList.toggle('seleccionado');
+                this.actualizarResumen();
+            }
+
+            toggleRetiro() {
+                this.retiroActivo = !this.retiroActivo;
+                qs('#retiro-card').classList.toggle('seleccionado');
+                this.actualizarResumen();
+            }
+
+            actualizarResumen() {
+                let subtotal = 0;
+                let serviciosSeleccionadosNombres = [];
+
+                // Sistema
+                if (this.servicioSeleccionado) {
+                    subtotal += this.servicioSeleccionado.precio;
+                    serviciosSeleccionadosNombres.push(this.servicioSeleccionado.nombre);
+                }
+                
+                // Extras
+                qsa('.adicional-card.seleccionado').forEach(card => {
+                     const extraId = card.id.replace('serv-', '');
+                     const extraObj = db.servicios.find(s => s.id === extraId);
+                     if(extraObj) {
+                         subtotal += extraObj.precio;
+                         serviciosSeleccionadosNombres.push(extraObj.nombre);
+                     }
+                });
+
+                // Retiro
+                let precioRetiro = this.retiroActivo ? 3 : 0;
+                let total = subtotal + precioRetiro;
+                let abono = total * 0.5;
+
+                // Guardar nombres para confirmación
+                this.serviciosNombresFinal = serviciosSeleccionadosNombres.join(' + ');
+                this.totalFinal = total;
+
+                // Actualizar UI
+                qs('#resumen-subtotal').textContent = formatPrice(subtotal);
+                qs('#resumen-retiro').textContent = formatPrice(precioRetiro);
+                qs('#resumen-total').textContent = formatPrice(total);
+                qs('#resumen-abono').textContent = formatPrice(abono);
+            }
+
+            // --- FINALIZAR ---
+            finalizarReserva() {
+                // Validar
+                const nombre = qs('#cliente-nombre').value.trim();
+                const telefono = qs('#cliente-telefono').value.trim();
+                
+                qs('#error-nombre').style.display = nombre ? 'none' : 'block';
+                qs('#error-telefono').style.display = (telefono.length >= 10) ? 'none' : 'block';
+
+                if (!this.servicioSeleccionado) { alert('Por favor selecciona un sistema.'); return; }
+                if (!nombre || telefono.length < 10) return;
+
+                // Guardar Cita Temporalmente
+                const fechaStr = this.diaSeleccionado.toISOString().split('T')[0];
+                this.citaPendiente = {
+                    id: Date.now().toString(),
+                    fecha: fechaStr,
+                    hora: this.horarioSeleccionado,
+                    timestamp: this.diaSeleccionado.getTime(),
+                    servicio: this.serviciosNombresFinal,
+                    total: this.totalFinal,
+                    abono: this.totalFinal * 0.5,
+                    nombre: nombre,
+                    telefono: telefono,
+                    referencia: '' // Se llenará luego
+                };
+
+                this.mostrarConfirmacion();
+            }
+
+            mostrarConfirmacion() {
+                const c = this.citaPendiente;
+                const fechaF = this.diaSeleccionado.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+                
+                qs('#conf-nombre').textContent = c.nombre;
+                qs('#conf-fecha-hora').textContent = `${fechaF} a las ${c.hora}`;
+                qs('#conf-servicio').textContent = c.servicio;
+                qs('#conf-total').textContent = formatPrice(c.total);
+                qs('#conf-abono').textContent = formatPrice(c.abono);
+
+                // Datos Pago
+                qs('#data-ci').textContent = db.pagoMovil.ci;
+                qs('#data-tlf').textContent = db.pagoMovil.tlf;
+                qs('#data-banco').textContent = db.pagoMovil.banco;
+
+                this.cambiarVista('confirmacion-view');
+            }
+
+            enviarWhatsApp() {
+                // Guardar cita en BD real antes de enviar (asumiendo que el abono se hará)
+                db.citas.push(this.citaPendiente);
+                guardarDB();
+
+                const c = this.citaPendiente;
+                const fechaF = this.diaSeleccionado.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+                
+                const mensaje = `Hola! Soy ${c.nombre}. Acabo de agendar una cita para ${c.servicio} el ${fechaF} a las ${c.hora}. Total: ${formatPrice(c.total)}. Abono: ${formatPrice(c.abono)}.`;
+                const url = `https://wa.me/${db.pagoMovil.whatsapp}?text=${encodeURIComponent(mensaje)}`;
+                
+                window.open(url, '_blank');
+                this.volverAInicio(); // Volver a empezar
+            }
+        }
+
+        // --- CLASE ADMINISTRADOR ---
+        class Admin {
+            constructor() {
+                this.autenticado = false;
+            }
+
+            login() {
+                const pass = qs('#admin-pass').value;
+                if (pass === db.adminPass) {
+                    this.autenticado = true;
+                    qs('#admin-pass').value = '';
+                    qs('#error-pass').style.display = 'none';
+                    this.iniciarPanel();
+                    app.cambiarVista('admin-panel-view');
+                } else {
+                    qs('#error-pass').style.display = 'block';
+                }
+            }
+
+            logout() {
+                this.autenticado = false;
+                app.volverAInicio();
+            }
+
+            mostrarSeccion(id) {
+                qsa('.admin-section').forEach(s => s.classList.remove('active'));
+                qsa('.admin-nav-btn').forEach(b => b.classList.remove('active'));
+                qs(`#admin-${id}`).classList.add('active');
+                event.currentTarget.classList.add('active');
+            }
+
+            iniciarPanel() {
+                this.cargarCitas();
+                this.cargarConfigHorarios();
+                this.cargarConfigServicios();
+                this.cargarConfigPago();
+            }
+
+            // --- GESTIÓN CITAS ---
+            cargarCitas() {
+                const lista = qs('#lista-citas-admin');
+                lista.innerHTML = '';
+                
+                // Ordenar por fecha y hora
+                db.citas.sort((a,b) => (a.timestamp - b.timestamp));
+                
+                const hoy = new Date().setHours(0,0,0,0);
+                const citasFuturas = db.citas.filter(c => c.timestamp >= hoy);
+
+                if (citasFuturas.length === 0) {
+                    lista.innerHTML = '<p style="color:var(--text-light);">No hay citas próximas.</p>';
+                    return;
+                }
+
+                citasFuturas.forEach(c => {
+                    const fechaObj = new Date(c.timestamp);
+                    const fechaF = fechaObj.toLocaleDateString('es-ES', { weekday:'short', day: 'numeric', month: 'short' });
+                    
+                    const card = document.createElement('div');
+                    card.classList.add('cita-admin-card');
+                    card.innerHTML = `
+                        <div class="cita-header">
+                            <span>${fechaF} - ${c.hora}</span>
+                            <span style="color:var(--accent);">${formatPrice(c.total)}</span>
+                        </div>
+                        <div style="font-size: 0.9rem;">
+                            <strong>${c.nombre}</strong> - <a href="tel:${c.telefono}" style="color:blue;">${c.telefono}</a><br>
+                            <em>${c.servicio}</em>
+                        </div>
+                        <div class="cita-acciones">
+                            <button class="btn-admin btn-eliminar" onclick="admin.eliminarCita('${c.id}')">Eliminar</button>
+                            <a href="https://wa.me/58${c.telefono.substring(1)}?text=Hola ${c.nombre}, te escribo de YeniNailArt Lash&Brow sobre tu cita del ${fechaF} a las ${c.hora}" class="btn-admin btn-whatsapp" target="_blank">WhatsApp</a>
+                        </div>
+                    `;
+                    lista.appendChild(card);
+                });
+            }
+
+            eliminarCita(id) {
+                if(confirm('¿Estás segura de eliminar esta cita? Esta acción no se puede deshacer.')) {
+                    db.citas = db.citas.filter(c => c.id !== id);
+                    guardarDB();
+                    this.cargarCitas();
+                }
+            }
+
+            // --- CONFIGURACIÓN HORARIOS ---
+            cargarConfigHorarios() {
+                const grid = qs('#config-horarios-grid');
+                grid.innerHTML = '';
+                db.horariosRegulares.forEach(h => {
+                    grid.innerHTML += `
+                        <div class="horario-config-grid">
+                            <label class="form-label">${h.nombre}</label>
+                            <input type="number" id="config-dia-${h.dia}" class="form-input" value="${h.turnos}" min="0" max="3" style="padding: 5px; width: 60px;">
+                        </div>
+                    `;
+                });
+                
+                // Bloqueos
+                qs('#lista-bloqueos').textContent = db.bloqueos.join(', ') || 'Ninguno';
+            }
+
+            guardarHorarios() {
+                db.horariosRegulares.forEach(h => {
+                    const nuevoValor = parseInt(qs(`#config-dia-${h.dia}`).value);
+                    h.turnos = nuevoValor;
+                });
+                guardarDB();
+                alert('Horarios regulares guardados.');
+                this.cargarConfigHorarios();
+            }
+
+            bloquearDia() {
+                const fecha = qs('#admin-bloqueo-fecha').value;
+                if (fecha && !db.bloqueos.includes(fecha)) {
+                    db.bloqueos.push(fecha);
+                    db.bloqueos.sort(); // Ordenar
+                    guardarDB();
+                    this.cargarConfigHorarios();
+                } else if (db.bloqueos.includes(fecha)) {
+                    alert('Ese día ya está bloqueado.');
+                }
+            }
+
+            // --- CONFIGURACIÓN DICIEMBRE ---
+            cargarConfigDiciembre() {
+                qs('#diciembre-turnos-normal').value = db.diciembre.turnosNormales;
+            }
+            
+            guardarDiciembre() {
+                db.diciembre.turnosNormales = parseInt(qs('#diciembre-turnos-normal').value);
+                db.diciembre.activo = true; // Al guardar se activa
+                guardarDB();
+                alert('Configuración de Diciembre guardada y activa para el mes de Diciembre.');
+            }
+
+            // --- CONFIGURACIÓN SERVICIOS ---
+            cargarConfigServicios() {
+                const lista = qs('#config-servicios-lista');
+                lista.innerHTML = '';
+                
+                // Agrupar por tipo
+                ['sistema', 'extra'].forEach(tipo => {
+                    lista.innerHTML += `<h4 style="text-transform:capitalize; margin-top:10px;">${tipo}s</h4>`;
+                    const serviciosTipo = db.servicios.filter(s => s.tipo === tipo);
+                    serviciosTipo.forEach(s => {
+                        lista.innerHTML += `
+                            <div class="horario-config-grid" style="grid-template-columns: 1fr auto auto;">
+                                <input type="text" id="serv-nombre-${s.id}" class="form-input" value="${s.nombre}" style="padding: 5px;">
+                                <input type="number" id="serv-precio-${s.id}" class="form-input" value="${s.precio}" min="1" style="padding: 5px; width: 60px;">
+                                <span style="cursor:pointer; color:red;" onclick="admin.eliminarServicio('${s.id}')">❌</span>
+                            </div>
+                        `;
+                    });
+                });
+                // Botón añadir
+                lista.innerHTML += `<button class="nav-btn" style="margin-top:10px;" onclick="admin.agregarServicio()">+ Añadir Nuevo Servicio</button>`;
+            }
+            
+            guardarServicios() {
+                db.servicios.forEach(s => {
+                    s.nombre = qs(`#serv-nombre-${s.id}`).value;
+                    s.precio = parseInt(qs(`#serv-precio-${s.id}`).value);
+                });
+                guardarDB();
+                alert('Servicios y precios guardados.');
+                this.cargarConfigServicios();
+                app.generarListaServicios(); // Actualizar en vista cliente
+            }
+
+            agregarServicio() {
+                const nombre = prompt('Nombre del nuevo servicio:');
+                if (!nombre) return;
+                const tipo = prompt('Tipo (escribe "sistema" o "extra"):');
+                if (!tipo || (tipo !== 'sistema' && tipo !== 'extra')) { alert('Tipo inválido.'); return; }
+                const precio = parseInt(prompt('Precio en $:'));
+                if (!precio) return;
+
+                const nuevoId = nombre.toLowerCase().replace(/\s+/g, '_');
+                db.servicios.push({ id: nuevoId, nombre: nombre, precio: precio, tipo: tipo });
+                guardarDB();
+                this.cargarConfigServicios();
+            }
+
+            eliminarServicio(id) {
+                if(confirm('¿Eliminar este servicio?')) {
+                    db.servicios = db.servicios.filter(s => s.id !== id);
+                    guardarDB();
+                    this.cargarConfigServicios();
+                }
+            }
+
+            // --- CONFIG PAGO ---
+            cargarConfigPago() {
+                qs('#pago-ci').value = db.pagoMovil.ci;
+                qs('#pago-tlf').value = db.pagoMovil.tlf;
+                qs('#pago-banco').value = db.pagoMovil.banco;
+                qs('#whatsapp-recepcion').value = db.pagoMovil.whatsapp;
+            }
+
+            guardarPago() {
+                db.pagoMovil.ci = qs('#pago-ci').value;
+                db.pagoMovil.tlf = qs('#pago-tlf').value;
+                db.pagoMovil.banco = qs('#pago-banco').value;
+                db.pagoMovil.whatsapp = qs('#whatsapp-recepcion').value;
+                guardarDB();
+                alert('Datos de pago guardados.');
+            }
+        }
+
+        // --- INICIALIZACIÓN ---
+        const app = new App();
+        const admin = new Admin();
+
+    </style>
+</body>
+</html>
