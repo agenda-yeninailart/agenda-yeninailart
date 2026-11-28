@@ -6,7 +6,7 @@
   <title>YeniNailArt Lash&amp;Brow | Agenda tu Cita</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Cinzel / Playfair Display para títulos lujosos y Plus Jakarta Sans para legibilidad -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -48,7 +48,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Gradiente de texto dorado metálico */
     .text-gold-gradient {
       background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 45%, #AA8220 80%, #F3E5AB 100%);
       -webkit-background-clip: text;
@@ -56,7 +55,6 @@
       background-clip: text;
     }
 
-    /* Bordes y brillos dorados sutiles */
     .gold-border {
       border: 1px solid rgba(212, 175, 55, 0.35);
     }
@@ -83,7 +81,6 @@
       cursor: not-allowed;
     }
 
-    /* Custom Scrollbar elegante */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -99,7 +96,6 @@
       background: #D4AF37;
     }
 
-    /* Animaciones suaves */
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -107,16 +103,110 @@
     .animate-fade-in {
       animation: fadeIn 0.35s ease-out forwards;
     }
+
+    /* ========================================================= */
+    /* INTRO VIDEO                                               */
+    /* ========================================================= */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000;
+      transition: opacity 0.6s ease;
+    }
+    .intro-overlay.intro-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .intro-start {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: 0;
+      background: linear-gradient(135deg, #E5C158 0%, #D4AF37 50%, #B58E22 100%);
+      color: #080808;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+    }
+
+    .intro-skip {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      background: rgba(0, 0, 0, 0.4);
+      color: #D4AF37;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .intro-skip.is-visible {
+      opacity: 1;
+    }
+
+    .intro-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(212, 175, 55, 0.15);
+    }
+    .intro-progress__bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #D4AF37, #F3E5AB);
+      transition: width 0.2s linear;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-overlay { display: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-gold selection:text-obsidian">
 
-  <!-- TOAST / NOTIFICACIÓN FLOTANTE (Reemplaza alert()) -->
+  <!-- ========================================================= -->
+  <!-- INTRO VIDEO                                               -->
+  <!-- ========================================================= -->
+  <section id="intro-overlay" class="intro-overlay" aria-label="Presentación">
+    <video id="introVideo" class="intro-video" muted playsinline preload="auto" poster="assets/poster.jpg">
+      <source src="assets/inicio.mp4" type="video/mp4">
+    </video>
+
+    <button id="introStart" class="intro-start" hidden>Toca para empezar</button>
+    <button id="introSkip" class="intro-skip" hidden>Saltar ›</button>
+
+    <div class="intro-progress" aria-hidden="true">
+      <div id="introProgressBar" class="intro-progress__bar"></div>
+    </div>
+  </section>
+
+  <!-- TOAST / NOTIFICACIÓN FLOTANTE -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ENCABEZADO DE LUJO -->
   <header class="w-full pt-8 pb-6 px-4 text-center relative border-b border-gold/20 bg-gradient-to-b from-[#141108] via-obsidian to-obsidian">
-    <!-- Botón discreto de Acceso Admin en esquina superior derecha -->
     <div class="max-w-4xl mx-auto flex justify-end mb-2">
       <button onclick="openAdminModal()" class="text-xs text-gray-400 hover:text-gold transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 hover:border-gold/40 bg-charcoal/80">
         <i class="fa-solid fa-crown text-gold text-[11px]"></i>
@@ -144,18 +234,14 @@
   <!-- CONTENIDO PRINCIPAL -->
   <main class="flex-grow w-full max-w-4xl mx-auto px-4 py-6 sm:py-8">
 
-    <!-- LOADER INICIAL -->
     <div id="app-loader" class="flex flex-col items-center justify-center py-20 text-center">
       <div class="w-12 h-12 rounded-full border-2 border-gold/20 border-t-gold animate-spin mb-4"></div>
       <p class="text-gold-light text-sm tracking-wide">Cargando disponibilidad en tiempo real...</p>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- VISTA 1: RESERVA DE CLIENTAS (PÚBLICA)                    -->
-    <!-- ========================================================= -->
+    <!-- VISTA 1: RESERVA DE CLIENTAS (PÚBLICA) -->
     <div id="client-booking-view" class="hidden space-y-6 animate-fade-in">
 
-      <!-- Indicador de Progreso -->
       <div class="grid grid-cols-3 gap-2 bg-charcoal p-2 rounded-2xl gold-border">
         <div id="step-pill-1" class="flex items-center justify-center gap-2 py-2 px-2 rounded-xl bg-gold/20 border border-gold/50 text-gold-light text-xs sm:text-sm font-semibold transition-all">
           <span class="w-5 h-5 rounded-full bg-gold text-obsidian flex items-center justify-center text-xs font-bold">1</span>
@@ -171,7 +257,6 @@
         </div>
       </div>
 
-      <!-- PASO 1: CALENDARIO Y HORARIOS -->
       <section class="bg-charcoal rounded-3xl p-5 sm:p-7 gold-border shadow-2xl">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-serif text-lg sm:text-xl text-gold-light font-semibold flex items-center gap-2">
@@ -181,7 +266,6 @@
           <span id="selected-date-badge" class="hidden text-xs bg-gold/20 text-gold-light border border-gold/40 px-3 py-1 rounded-full font-medium"></span>
         </div>
 
-        <!-- Controles del Mes -->
         <div class="flex items-center justify-between bg-surface px-4 py-3 rounded-2xl mb-4 border border-white/5">
           <button type="button" onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl bg-charcoal hover:bg-gold/20 text-gold flex items-center justify-center transition-colors border border-gold/20">
             <i class="fa-solid fa-chevron-left"></i>
@@ -197,28 +281,18 @@
           </button>
         </div>
 
-        <!-- Encabezado Días de la Semana -->
         <div class="grid grid-cols-7 gap-1 text-center text-[11px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-          <div>Dom</div>
-          <div>Lun</div>
-          <div>Mar</div>
-          <div>Mié</div>
-          <div>Jue</div>
-          <div>Vie</div>
-          <div>Sáb</div>
+          <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
         </div>
 
-        <!-- Cuadrícula de Días -->
         <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
 
-        <!-- Leyenda -->
         <div class="flex flex-wrap items-center justify-center gap-4 mt-4 pt-3 border-t border-white/10 text-[11px] text-gray-400">
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gold"></span> Seleccionado</div>
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-surface border border-gold/40"></span> Disponible</div>
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white/5 opacity-40"></span> No laborable / Pasado</div>
         </div>
 
-        <!-- Selector de Turnos Disponibles -->
         <div id="time-slots-wrapper" class="mt-6 pt-5 border-t border-gold/20 hidden animate-fade-in">
           <label class="block text-sm font-medium text-gold-light mb-3">
             <i class="fa-regular fa-clock text-gold mr-1.5"></i>
@@ -228,14 +302,12 @@
         </div>
       </section>
 
-      <!-- PASO 2: SELECCIÓN DE SISTEMAS Y ADICIONALES -->
       <section class="bg-charcoal rounded-3xl p-5 sm:p-7 gold-border shadow-2xl">
         <h3 class="font-serif text-lg sm:text-xl text-gold-light font-semibold flex items-center gap-2 mb-4">
           <i class="fa-solid fa-wand-magic-sparkles text-gold"></i>
           2. Selecciona tu Sistema y Adicionales
         </h3>
 
-        <!-- Lista de Sistemas -->
         <div class="mb-6">
           <label class="block text-xs uppercase tracking-wider text-gray-400 font-semibold mb-3">
             Sistema / Servicio Principal (Obligatorio)
@@ -243,23 +315,17 @@
           <div id="services-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- Adicionales -->
         <div class="space-y-4 pt-4 border-t border-white/10">
           <label class="block text-xs uppercase tracking-wider text-gray-400 font-semibold">
             Adicionales (Opcional)
           </label>
 
-          <!-- Retiro Completo -->
           <label for="removal-checkbox" class="bg-surface p-4 rounded-2xl border border-white/10 hover:border-gold/40 transition-colors flex items-center justify-between gap-3 cursor-pointer select-none">
             <div class="flex items-start gap-3">
               <input type="checkbox" id="removal-checkbox" onchange="recalculateTotals()" class="mt-1 w-5 h-5 accent-[#D4AF37] rounded cursor-pointer" />
               <div>
-                <p class="font-semibold text-white text-sm sm:text-base">
-                  Retiro completo de sistema anterior
-                </p>
-                <p class="text-xs text-gray-400 mt-0.5">
-                  Remoción segura y cuidadosa antes de tu nuevo sistema
-                </p>
+                <p class="font-semibold text-white text-sm sm:text-base">Retiro completo de sistema anterior</p>
+                <p class="text-xs text-gray-400 mt-0.5">Remoción segura y cuidadosa antes de tu nuevo sistema</p>
               </div>
             </div>
             <span id="removal-price-badge" class="text-gold font-bold text-base bg-gold/10 px-3 py-1 rounded-xl border border-gold/30">
@@ -269,14 +335,12 @@
         </div>
       </section>
 
-      <!-- PASO 3: RESUMEN DE MONTO, DATOS Y PAGO MÓVIL (50%) -->
       <section class="bg-charcoal rounded-3xl p-5 sm:p-7 gold-border-strong shadow-2xl">
         <h3 class="font-serif text-lg sm:text-xl text-gold-light font-semibold flex items-center gap-2 mb-4">
           <i class="fa-solid fa-receipt text-gold"></i>
           3. Resumen y Confirmación de Cita
         </h3>
 
-        <!-- Tarjeta de Desglose Económico -->
         <div class="bg-gradient-to-br from-[#1c180c] to-surface p-4 sm:p-5 rounded-2xl border border-gold/40 mb-6 space-y-2.5">
           <div class="flex justify-between text-xs sm:text-sm text-gray-300">
             <span id="summary-service-name">Servicio seleccionado: Ninguno</span>
@@ -292,7 +356,6 @@
             <span id="summary-total-usd" class="text-xl sm:text-2xl font-bold text-gold-gradient">$0.00</span>
           </div>
 
-          <!-- Bloque Abono 50% -->
           <div class="bg-obsidian/80 p-3.5 rounded-xl border border-gold/40 mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span class="text-xs uppercase tracking-wider text-gold font-bold block">
@@ -306,7 +369,6 @@
           </div>
         </div>
 
-        <!-- Formulario Datos Clienta + Referencia 4 dígitos -->
         <form id="booking-form" onsubmit="submitBooking(event)" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -332,7 +394,6 @@
             </div>
           </div>
 
-          <!-- Últimos 4 dígitos Pago Móvil -->
           <div class="bg-surface p-4 rounded-2xl border border-gold/30">
             <label for="payment-ref" class="block text-xs font-bold text-gold-light uppercase tracking-wider mb-1.5">
               Últimos 4 dígitos de la Referencia (Pago Móvil 50%) *
@@ -359,12 +420,9 @@
       </section>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- VISTA 2: PANEL DE ADMINISTRACIÓN EDITABLE                 -->
-    <!-- ========================================================= -->
+    <!-- VISTA 2: PANEL DE ADMINISTRACIÓN EDITABLE -->
     <div id="admin-panel-view" class="hidden space-y-6 animate-fade-in">
 
-      <!-- Barra Superior Admin -->
       <div class="bg-charcoal p-4 sm:p-5 rounded-3xl gold-border-strong flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="flex items-center gap-2">
@@ -379,7 +437,6 @@
         </button>
       </div>
 
-      <!-- Navegación por Pestañas Admin -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-charcoal p-2 rounded-2xl gold-border">
         <button onclick="switchAdminTab('appointments')" id="tab-btn-appointments" class="admin-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-gold text-obsidian">
           <i class="fa-solid fa-calendar-days"></i>
@@ -399,7 +456,6 @@
         </button>
       </div>
 
-      <!-- TAB 1: CITAS AGENDADAS -->
       <div id="admin-tab-appointments" class="admin-tab-content space-y-4">
         <div class="bg-charcoal p-5 rounded-3xl gold-border">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -417,9 +473,7 @@
         </div>
       </div>
 
-      <!-- TAB 2: HORARIOS Y DÍAS (REGLAS GENERALES) -->
       <div id="admin-tab-schedule" class="admin-tab-content hidden space-y-6">
-        <!-- Configuración Semanal en Bloque -->
         <div class="bg-charcoal p-5 sm:p-6 rounded-3xl gold-border">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
@@ -434,7 +488,6 @@
           <div id="weekly-schedule-editor" class="space-y-3"></div>
         </div>
 
-        <!-- Bloqueo de Días Puntuales No Laborables -->
         <div class="bg-charcoal p-5 sm:p-6 rounded-3xl gold-border">
           <h3 class="font-serif text-lg text-gold-light font-semibold mb-1">Días Puntuales No Laborables</h3>
           <p class="text-xs text-gray-400 mb-4">Todos los días están activos por defecto. Agrega aquí fechas específicas en las que no vas a trabajar.</p>
@@ -451,7 +504,6 @@
         </div>
       </div>
 
-      <!-- TAB 3: ESPECIAL DICIEMBRE (AISLADO) -->
       <div id="admin-tab-december" class="admin-tab-content hidden space-y-6">
         <div class="bg-charcoal p-5 sm:p-6 rounded-3xl gold-border-strong">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -469,7 +521,6 @@
             </button>
           </div>
 
-          <!-- Turnos Generales de Diciembre (3 turnos por defecto) -->
           <div class="bg-surface p-4 rounded-2xl border border-white/10 mb-5">
             <div class="flex items-center justify-between mb-2">
               <h4 class="font-semibold text-gold-light text-sm sm:text-base">
@@ -486,9 +537,7 @@
             </div>
           </div>
 
-          <!-- Turnos Especiales 24 y 31 de Diciembre (2 turnos por defecto) -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- 24 de Diciembre -->
             <div class="bg-surface p-4 rounded-2xl border border-gold/30">
               <h4 class="font-semibold text-white text-sm sm:text-base mb-1 flex items-center justify-between">
                 <span><i class="fa-solid fa-gift text-gold mr-1.5"></i> 24 de Diciembre</span>
@@ -504,7 +553,6 @@
               </div>
             </div>
 
-            <!-- 31 de Diciembre -->
             <div class="bg-surface p-4 rounded-2xl border border-gold/30">
               <h4 class="font-semibold text-white text-sm sm:text-base mb-1 flex items-center justify-between">
                 <span><i class="fa-solid fa-champagne-glasses text-gold mr-1.5"></i> 31 de Diciembre</span>
@@ -523,9 +571,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: SERVICIOS Y PRECIOS ($) -->
       <div id="admin-tab-services" class="admin-tab-content hidden space-y-6">
-        <!-- Precios de Adicionales -->
         <div class="bg-charcoal p-5 sm:p-6 rounded-3xl gold-border">
           <h3 class="font-serif text-lg text-gold-light font-semibold mb-4">Precio de Adicional ($ USD)</h3>
           <div class="max-w-md">
@@ -544,12 +590,10 @@
           </div>
         </div>
 
-        <!-- CRUD de Sistemas / Servicios -->
         <div class="bg-charcoal p-5 sm:p-6 rounded-3xl gold-border">
           <h3 class="font-serif text-lg text-gold-light font-semibold mb-1">Sistemas y Servicios Principales ($)</h3>
           <p class="text-xs text-gray-400 mb-4">Agrega, modifica o elimina los sistemas disponibles para tus clientas.</p>
 
-          <!-- Formulario Agregar Nuevo Servicio -->
           <form onsubmit="addNewService(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-surface p-4 rounded-2xl border border-gold/30 mb-5">
             <div class="sm:col-span-6">
               <input type="text" id="new-service-name" required placeholder="Nombre del sistema (ej: Sistema Soft Gel)" class="w-full bg-charcoal text-white px-3.5 py-2.5 rounded-xl border border-white/15 text-sm focus:border-gold focus:outline-none" />
@@ -567,7 +611,6 @@
             </div>
           </form>
 
-          <!-- Lista Editable de Servicios -->
           <div id="admin-services-list" class="space-y-2.5"></div>
         </div>
       </div>
@@ -575,7 +618,6 @@
     </div>
   </main>
 
-  <!-- PIE DE PÁGINA -->
   <footer class="w-full py-6 px-4 text-center border-t border-white/10 bg-obsidian mt-10">
     <p class="font-luxury text-sm text-gold-light tracking-wider">YeniNailArt Lash&amp;Brow</p>
     <p class="text-xs text-gray-500 mt-1">Atención exclusiva previa cita • Pago móvil 50% requerido</p>
@@ -584,9 +626,6 @@
     </button>
   </footer>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 1: CONFIRMACIÓN DE CITA EXITOSA                     -->
-  <!-- ========================================================= -->
   <div id="confirmation-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
     <div class="bg-charcoal w-full max-w-md rounded-3xl p-6 sm:p-7 gold-border-strong shadow-2xl text-center animate-fade-in relative">
       <div class="w-16 h-16 rounded-full bg-gold/20 border-2 border-gold flex items-center justify-center mx-auto mb-4 text-gold text-3xl">
@@ -610,9 +649,6 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 2: ACCESO ADMIN (CONFIGURACIÓN INICIAL Y LOGIN)     -->
-  <!-- ========================================================= -->
   <div id="admin-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
     <div class="bg-charcoal w-full max-w-md rounded-3xl p-6 sm:p-7 gold-border-strong shadow-2xl animate-fade-in relative">
       <button onclick="closeAdminModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface text-gray-400 hover:text-white flex items-center justify-center">
@@ -627,7 +663,6 @@
         <p id="admin-modal-subtitle" class="text-xs text-gray-400 mt-1"></p>
       </div>
 
-      <!-- Formulario Primera Vez (Correo + Contraseña Maestra) -->
       <form id="admin-setup-form" onsubmit="handleAdminSetup(event)" class="hidden space-y-4">
         <div>
           <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Tu Correo Electrónico (Dueña) *</label>
@@ -647,7 +682,6 @@
         </button>
       </form>
 
-      <!-- Formulario Login Rápido (Solo Contraseña) -->
       <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
         <div>
           <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Contraseña de Administradora</label>
@@ -661,9 +695,6 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 3: CONFIRMACIÓN DE ACCIÓN (REEMPLAZA confirm())     -->
-  <!-- ========================================================= -->
   <div id="confirm-action-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
     <div class="bg-charcoal w-full max-w-sm rounded-3xl p-6 gold-border shadow-2xl text-center">
       <h4 class="font-serif text-lg text-white font-semibold mb-2">Confirmar Acción</h4>
@@ -679,7 +710,6 @@
     </div>
   </div>
 
-  <!-- FIREBASE & LÓGICA DE APLICACIÓN -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -691,7 +721,6 @@
     let app, auth, db, currentUser = null;
     let useMemoryFallback = false;
 
-    // Estado Global de la Aplicación
     const state = {
       services: [
         { id: 'srv-1', name: 'Esmaltado Semipermanente', price: 12 },
@@ -706,9 +735,7 @@
         { id: 'srv-10', name: 'Pedicura + Esmaltado', price: 8 },
         { id: 'srv-11', name: 'Pedicura + Acripie', price: 10 }
       ],
-      extras: {
-        removalPrice: 3
-      },
+      extras: { removalPrice: 3 },
       weeklySchedule: {
         0: { active: true, name: 'Domingo', slots: ['09:00 AM', '01:00 PM'] },
         1: { active: true, name: 'Lunes', slots: ['09:00 AM', '01:00 PM', '04:30 PM'] },
@@ -726,7 +753,6 @@
       },
       adminAuth: null,
       appointments: [],
-
       currentMonthDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
       selectedDate: null,
       selectedSlot: null,
@@ -734,9 +760,6 @@
       isAdminLoggedIn: false
     };
 
-    // =========================================================
-    // INICIALIZACIÓN INSTANTÁNEA (0 SEGUNDOS) + FIREBASE
-    // =========================================================
     async function initApp() {
       loadLocalCache();
       hideLoaderAndShowApp();
@@ -776,7 +799,6 @@
 
     function loadLocalCache() {
       try {
-        // Limpiar citas guardadas previamente para dejar la agenda limpia sin citas
         localStorage.removeItem('yeni_salon_appointments');
         state.appointments = [];
 
@@ -901,9 +923,6 @@
       }
     }
 
-    // =========================================================
-    // UTILIDADES DE FECHAS Y HORARIOS
-    // =========================================================
     function formatDateISO(year, monthZeroIndexed, day) {
       const m = String(monthZeroIndexed + 1).padStart(2, '0');
       const d = String(day).padStart(2, '0');
@@ -930,7 +949,6 @@
       const dateObj = new Date(y, m - 1, d);
       const dayOfWeek = dateObj.getDay();
 
-      // Regla aislada para Diciembre (mes === 12)
       if (m === 12) {
         if (d === 24) return [...(state.decemberConfig.dec24Slots || [])];
         if (d === 31) return [...(state.decemberConfig.dec31Slots || [])];
@@ -954,9 +972,6 @@
       }));
     }
 
-    // =========================================================
-    // VISTA CLIENTA: CALENDARIO Y TURNOS
-    // =========================================================
     window.changeMonth = function(delta) {
       const next = new Date(state.currentMonthDate.getFullYear(), state.currentMonthDate.getMonth() + delta, 1);
       state.currentMonthDate = next;
@@ -1083,9 +1098,6 @@
       });
     }
 
-    // =========================================================
-    // VISTA CLIENTA: SERVICIOS Y CÁLCULO DE MONTOS ($)
-    // =========================================================
     function renderClientServices() {
       const container = document.getElementById('services-list-container');
       if (!container) return;
@@ -1171,9 +1183,6 @@
         : 'flex items-center justify-center gap-2 py-2 px-2 rounded-xl text-gray-400 text-xs sm:text-sm font-medium';
     }
 
-    // =========================================================
-    // ENVÍO Y CONFIRMACIÓN DE RESERVA
-    // =========================================================
     window.submitBooking = async function(e) {
       e.preventDefault();
 
@@ -1293,9 +1302,6 @@
       modal.classList.remove('flex');
     };
 
-    // =========================================================
-    // SISTEMA DE ACCESO ADMIN (CORREO 1RA VEZ -> CONTRASEÑA)
-    // =========================================================
     window.openAdminModal = function() {
       if (state.isAdminLoggedIn) {
         switchAdminTab('appointments');
@@ -1383,9 +1389,6 @@
       document.getElementById(`tab-btn-${tabName}`).className = "admin-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-gold text-obsidian shadow";
     };
 
-    // =========================================================
-    // ADMIN TAB 1: GESTIÓN DE CITAS AGENDADAS
-    // =========================================================
     window.renderAdminAppointments = function() {
       const container = document.getElementById('admin-appointments-list');
       const filter = document.getElementById('filter-appointments')?.value || 'upcoming';
@@ -1470,9 +1473,6 @@
       );
     };
 
-    // =========================================================
-    // ADMIN TAB 2: HORARIOS SEMANALES Y DÍAS BLOQUEADOS
-    // =========================================================
     function renderWeeklyScheduleEditor() {
       const container = document.getElementById('weekly-schedule-editor');
       if (!container) return;
@@ -1590,9 +1590,6 @@
       showToast("Fecha reactivada en el calendario.", "success");
     };
 
-    // =========================================================
-    // ADMIN TAB 3: ESPECIAL DICIEMBRE (AISLADO)
-    // =========================================================
     function renderDecemberEditor() {
       const renderChips = (list, type, containerId) => {
         const el = document.getElementById(containerId);
@@ -1647,9 +1644,6 @@
       showToast("Configuración exclusiva de Diciembre guardada.", "success");
     };
 
-    // =========================================================
-    // ADMIN TAB 4: SERVICIOS Y PRECIOS ($)
-    // =========================================================
     function renderAdminServicesEditor() {
       document.getElementById('edit-removal-price').value = state.extras.removalPrice;
 
@@ -1733,9 +1727,6 @@
       showToast("Servicio eliminado.", "success");
     };
 
-    // =========================================================
-    // NOTIFICACIONES TOAST Y MODAL DE CONFIRMACIÓN
-    // =========================================================
     window.showToast = function(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -1782,8 +1773,80 @@
       closeConfirmActionModal();
     };
 
-    // Arrancar App
     window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+  <!-- ========================================================= -->
+  <!-- INTRO VIDEO — CONFIGURABLE                                -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      const INTRO_CONFIG = {
+        skipButtonDelay: 2,       // segundos antes de mostrar "Saltar ›"
+        showOncePerSession: true, // true = 1 vez por sesión del navegador
+        sessionKey: 'yeni_intro_vista'
+      };
+
+      const intro   = document.getElementById('intro-overlay');
+      const video   = document.getElementById('introVideo');
+      const btnSkip = document.getElementById('introSkip');
+      const btnPlay = document.getElementById('introStart');
+      const bar     = document.getElementById('introProgressBar');
+
+      if (!intro || !video) return;
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        intro.remove();
+        return;
+      }
+
+      if (INTRO_CONFIG.showOncePerSession &&
+          sessionStorage.getItem(INTRO_CONFIG.sessionKey) === '1') {
+        intro.remove();
+        return;
+      }
+
+      let cerrada = false;
+
+      function cerrarIntro() {
+        if (cerrada) return;
+        cerrada = true;
+        intro.classList.add('intro-hidden');
+        video.pause();
+        setTimeout(() => intro.remove(), 700);
+        if (INTRO_CONFIG.showOncePerSession) {
+          sessionStorage.setItem(INTRO_CONFIG.sessionKey, '1');
+        }
+      }
+
+      video.addEventListener('ended', cerrarIntro);
+      video.addEventListener('error', cerrarIntro);
+      btnSkip.addEventListener('click', cerrarIntro);
+
+      video.addEventListener('timeupdate', () => {
+        if (!video.duration || !bar) return;
+        bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
+      });
+
+      btnPlay.addEventListener('click', () => {
+        btnPlay.hidden = true;
+        video.play().catch(cerrarIntro);
+      });
+
+      setTimeout(() => {
+        if (!cerrada) {
+          btnSkip.hidden = false;
+          btnSkip.classList.add('is-visible');
+        }
+      }, INTRO_CONFIG.skipButtonDelay * 1000);
+
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (!cerrada) btnPlay.hidden = false;
+        });
+      }
+    })();
   </script>
 </body>
 </html>
