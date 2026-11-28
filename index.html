@@ -88,7 +88,7 @@
             border-bottom: 1px solid var(--border);
         }
         #mes-anio { font-weight: 600; font-size: 1.1rem; color: var(--primary); text-transform: capitalize; }
-        .nav-btn { background: #fff; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--primary); font-weight: 500; }
+        .nav-btn { background: #ffffff; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--primary); font-weight: 500; }
 
         .dias-semana-grid {
             display: grid;
@@ -145,25 +145,38 @@
             width: 100%; padding: 12px;
             border: 1px solid var(--border); border-radius: 8px;
             font-size: 1rem;
-            background: #fff;
+            background: #ffffff;
         }
         .form-input:focus { outline: none; border-color: var(--accent); }
 
         .servicio-card, .adicional-card {
-            border: 1px solid var(--border);
+            border: 2px solid var(--border);
             border-radius: 10px;
             padding: 14px 15px;
             margin-bottom: 10px;
             display: flex; justify-content: space-between; align-items: center;
             cursor: pointer;
-            background: #fff;
+            background: #ffffff;
+            transition: all 0.18s ease;
+            user-select: none;
+        }
+        .servicio-card:hover, .adicional-card:hover {
+            border-color: var(--accent);
         }
         .servicio-card.seleccionado, .adicional-card.seleccionado {
-            border-color: var(--accent); background-color: #fffcf0;
+            border-color: var(--accent);
+            background-color: #fff8df;
+            box-shadow: 0 2px 10px rgba(212, 175, 55, 0.22);
         }
-        .servicio-info h3 { font-size: 0.98rem; }
+        .servicio-card.seleccionado .servicio-info h3::before,
+        .adicional-card.seleccionado h4::before {
+            content: "✓ ";
+            color: #9c7a14;
+            font-weight: 700;
+        }
+        .servicio-info h3 { font-size: 0.98rem; font-weight: 600; }
         .servicio-precio { font-weight: 700; font-size: 1.05rem; color: #9c7a14; }
-        .adicional-card h4 { font-size: 0.95rem; }
+        .adicional-card h4 { font-size: 0.95rem; font-weight: 600; }
 
         .resumen-box {
             background: #f9f9f9; border-radius: 10px;
@@ -246,15 +259,15 @@
     <div id="inicio-view" class="view active">
         <h2>¡Bienvenida!</h2>
         <p>Agenda tu cita fácilmente.</p>
-        <button class="btn-main" onclick="app.irACalendario()">Agenda tu cita</button>
+        <button type="button" class="btn-main" onclick="app.irACalendario()">Agenda tu cita</button>
     </div>
 
     <!-- *** VISTA DEL CALENDARIO (CLIENTE) *** -->
     <div id="calendario-view" class="view">
         <div class="calendar-header">
-            <button class="nav-btn" onclick="app.cambiarMes(-1)">Anterior</button>
+            <button type="button" class="nav-btn" onclick="app.cambiarMes(-1)">Anterior</button>
             <span id="mes-anio"></span>
-            <button class="nav-btn" onclick="app.cambiarMes(1)">Siguiente</button>
+            <button type="button" class="nav-btn" onclick="app.cambiarMes(1)">Siguiente</button>
         </div>
         <div class="dias-semana-grid">
             <div class="dia-header">Lun</div><div class="dia-header">Mar</div><div class="dia-header">Mié</div>
@@ -263,7 +276,7 @@
         </div>
         <div id="dias-grid" class="dias-grid"></div>
         <div id="lista-horarios"></div>
-        <button class="nav-btn" style="width: 100%; margin-top: 20px;" onclick="app.volverAInicio()">Volver al inicio</button>
+        <button type="button" class="nav-btn" style="width: 100%; margin-top: 20px;" onclick="app.volverAInicio()">Volver al inicio</button>
     </div>
 
     <!-- *** VISTA DEL FORMULARIO (CLIENTE) *** -->
@@ -299,8 +312,8 @@
             <p id="error-telefono" class="error-msg">Por favor ingresa un teléfono válido.</p>
         </div>
 
-        <button class="btn-main" style="width: 100%; margin-top: 15px;" onclick="app.finalizarReserva()">Confirmar Cita y Pagar Abono</button>
-        <button class="nav-btn" style="width: 100%; margin-top: 10px;" onclick="app.irACalendario()">Volver</button>
+        <button type="button" class="btn-main" style="width: 100%; margin-top: 15px;" onclick="app.finalizarReserva()">Confirmar Cita y Pagar Abono</button>
+        <button type="button" class="nav-btn" style="width: 100%; margin-top: 10px;" onclick="app.irACalendario()">Volver</button>
     </div>
 
     <!-- *** VISTA DE CONFIRMACIÓN *** -->
@@ -327,8 +340,8 @@
         </div>
 
         <p style="margin-top: 15px; font-size: 0.9rem; color: var(--text-light);">Al presionar el botón se guardará tu reserva y se abrirá WhatsApp para enviar el capture.</p>
-        <button class="btn-main" style="width: 100%; margin-top: 12px; background: var(--success); color: #ffffff;" onclick="app.enviarWhatsApp()">Guardar Reserva y Enviar al WhatsApp</button>
-        <button class="nav-btn" style="width: 100%; margin-top: 12px;" onclick="app.volverAInicio()">Volver al inicio</button>
+        <button type="button" class="btn-main" style="width: 100%; margin-top: 12px; background: var(--success); color: #ffffff;" onclick="app.enviarWhatsApp()">Guardar Reserva y Enviar al WhatsApp</button>
+        <button type="button" class="nav-btn" style="width: 100%; margin-top: 12px;" onclick="app.volverAInicio()">Volver al inicio</button>
     </div>
 
     <!-- *** LOGIN ADMIN *** -->
@@ -338,23 +351,23 @@
             <input type="password" id="admin-pass" class="form-input" placeholder="Contraseña">
             <p id="error-pass" class="error-msg">Contraseña incorrecta.</p>
         </div>
-        <button class="btn-main" style="width: 100%;" onclick="admin.login()">Entrar</button>
-        <button class="nav-btn" style="width: 100%; margin-top: 10px;" onclick="app.volverAInicio()">Volver</button>
+        <button type="button" class="btn-main" style="width: 100%;" onclick="admin.login()">Entrar</button>
+        <button type="button" class="nav-btn" style="width: 100%; margin-top: 10px;" onclick="app.volverAInicio()">Volver</button>
     </div>
 
     <!-- *** PANEL ADMIN *** -->
     <div id="admin-panel-view" class="view">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h2>Panel Admin</h2>
-            <button class="nav-btn" onclick="admin.logout()">Cerrar Sesión</button>
+            <button type="button" class="nav-btn" onclick="admin.logout()">Cerrar Sesión</button>
         </div>
 
         <div class="admin-nav">
-            <button class="admin-nav-btn active" onclick="admin.mostrarSeccion('citas', this)">Citas</button>
-            <button class="admin-nav-btn" onclick="admin.mostrarSeccion('horarios', this)">Horarios</button>
-            <button class="admin-nav-btn" onclick="admin.mostrarSeccion('diciembre', this)">Diciembre</button>
-            <button class="admin-nav-btn" onclick="admin.mostrarSeccion('servicios', this)">Servicios</button>
-            <button class="admin-nav-btn" onclick="admin.mostrarSeccion('config', this)">Config Pago</button>
+            <button type="button" class="admin-nav-btn active" onclick="admin.mostrarSeccion('citas', this)">Citas</button>
+            <button type="button" class="admin-nav-btn" onclick="admin.mostrarSeccion('horarios', this)">Horarios</button>
+            <button type="button" class="admin-nav-btn" onclick="admin.mostrarSeccion('diciembre', this)">Diciembre</button>
+            <button type="button" class="admin-nav-btn" onclick="admin.mostrarSeccion('servicios', this)">Servicios</button>
+            <button type="button" class="admin-nav-btn" onclick="admin.mostrarSeccion('config', this)">Config Pago</button>
         </div>
 
         <div id="admin-citas" class="admin-section active">
@@ -366,13 +379,13 @@
             <h3>Horarios Regulares</h3>
             <p style="font-size: 0.88rem; color: var(--text-light); margin-bottom: 12px;">Turnos por día (0 a 3).</p>
             <div id="config-horarios-grid"></div>
-            <button class="btn-main" style="margin-top: 12px; font-size: 0.95rem; padding: 12px 24px;" onclick="admin.guardarHorarios()">Guardar Horarios</button>
+            <button type="button" class="btn-main" style="margin-top: 12px; font-size: 0.95rem; padding: 12px 24px;" onclick="admin.guardarHorarios()">Guardar Horarios</button>
 
             <h3 style="margin-top: 28px;">Bloquear Días Específicos</h3>
             <div class="form-group" style="margin-top: 10px;">
                 <input type="date" id="admin-bloqueo-fecha" class="form-input">
             </div>
-            <button class="btn-admin btn-eliminar" onclick="admin.bloquearDia()">Bloquear Día</button>
+            <button type="button" class="btn-admin btn-eliminar" onclick="admin.bloquearDia()">Bloquear Día</button>
             <p style="margin-top: 10px; font-size: 0.88rem;">Bloqueados: <span id="lista-bloqueos">Ninguno</span></p>
         </div>
 
@@ -383,13 +396,13 @@
                 <span>Turnos diarios en diciembre:</span>
                 <input type="number" id="diciembre-turnos-normal" class="form-input" value="3" min="0" max="3" style="padding: 6px; width: 70px;">
             </div>
-            <button class="btn-main" style="margin-top: 12px; font-size: 0.95rem; padding: 12px 24px;" onclick="admin.guardarDiciembre()">Activar y Guardar Diciembre</button>
+            <button type="button" class="btn-main" style="margin-top: 12px; font-size: 0.95rem; padding: 12px 24px;" onclick="admin.guardarDiciembre()">Activar y Guardar Diciembre</button>
         </div>
 
         <div id="admin-servicios" class="admin-section">
             <h3>Servicios y Precios ($)</h3>
             <div id="config-servicios-lista" style="margin-top: 10px;"></div>
-            <button class="btn-main" style="margin-top: 15px; font-size: 0.95rem; padding: 12px 24px;" onclick="admin.guardarServicios()">Guardar Precios</button>
+            <button type="button" class="btn-main" style="margin-top: 15px; font-size: 0.95rem; padding: 12px 24px;" onclick="admin.guardarServicios()">Guardar Precios</button>
         </div>
 
         <div id="admin-config" class="admin-section">
@@ -414,13 +427,12 @@
                 <label class="form-label">Contraseña Admin</label>
                 <input type="text" id="admin-pass-config" class="form-input" placeholder="1234">
             </div>
-            <button class="btn-main" style="margin-top: 10px; font-size: 0.95rem; padding: 12px 24px;" onclick="admin.guardarPago()">Guardar Configuración</button>
+            <button type="button" class="btn-main" style="margin-top: 10px; font-size: 0.95rem; padding: 12px 24px;" onclick="admin.guardarPago()">Guardar Configuración</button>
         </div>
     </div>
 
     <div id="btn-flotante-admin" onclick="app.irAAdmin()">Admin</div>
 
-    <!-- Firebase SDK (compat v10 para uso directo en navegador sin bundler) -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
@@ -450,657 +462,4 @@
             servicios: [
                 { id: 'sem', nombre: 'Esmaltado Semipermanente', precio: 12, tipo: 'sistema' },
                 { id: 'jelly', nombre: 'Sistema Jelly Tips', precio: 14, tipo: 'sistema' },
-                { id: 'gel', nombre: 'Sistema Gel', precio: 15, tipo: 'sistema' },
-                { id: 'poly', nombre: 'Sistema Polygel', precio: 15, tipo: 'sistema' },
-                { id: 'acri', nombre: 'Sistema Acrílico', precio: 18, tipo: 'sistema' },
-                { id: 'recu', nombre: 'Recubrimiento uña natural', precio: 14, tipo: 'sistema' },
-                { id: 'ojo', nombre: 'Ojo de gato', precio: 20, tipo: 'sistema' },
-                { id: 'pedi_esm', nombre: 'Pedicura + Esmaltado', precio: 8, tipo: 'sistema' },
-                { id: 'pedi_acri', nombre: 'Pedicura + Acripie', precio: 10, tipo: 'sistema' },
-                { id: 'cejas', nombre: 'Cejas', precio: 8, tipo: 'extra' },
-                { id: 'pest', nombre: 'Pestañas', precio: 8, tipo: 'extra' }
-            ],
-            pagoMovil: { ci: '', tlf: '', banco: '', whatsapp: '' },
-            adminPass: '1234'
-        };
-
-        let db = null;
-        let db_data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-        let citasCache = [];
-
-        const qs = (s) => document.querySelector(s);
-        const qsa = (s) => document.querySelectorAll(s);
-        const formatPrice = (p) => `$${Number(p || 0)}`;
-        const getHorasBase = (numTurnos) => {
-            if (Number(numTurnos) === 3) return ['09:00', '12:00', '15:00'];
-            if (Number(numTurnos) === 2) return ['10:00', '13:00'];
-            return [];
-        };
-
-        function mostrarCargando(texto = 'Sincronizando...') {
-            qs('#loading-text').textContent = texto;
-            qs('#loading-overlay').classList.add('visible');
-        }
-
-        function ocultarCargando() {
-            qs('#loading-overlay').classList.remove('visible');
-        }
-
-        class App {
-            constructor() {
-                this.fechaActual = new Date();
-                this.diaSeleccionado = null;
-                this.horarioSeleccionado = null;
-                this.servicioSeleccionado = null;
-                this.retiroActivo = false;
-                this.citaPendiente = null;
-                this.serviciosNombresFinal = '';
-                this.totalFinal = 0;
-            }
-
-            cambiarVista(id) {
-                qsa('.view').forEach(v => v.classList.remove('active'));
-                qs(`#${id}`).classList.add('active');
-                window.scrollTo(0, 0);
-            }
-
-            volverAInicio() {
-                this.cambiarVista('inicio-view');
-            }
-
-            irAAdmin() {
-                this.cambiarVista('admin-login-view');
-            }
-
-            irACalendario() {
-                this.generarCalendario();
-                this.cambiarVista('calendario-view');
-            }
-
-            generarCalendario() {
-                const mes = this.fechaActual.getMonth();
-                const anio = this.fechaActual.getFullYear();
-                const hoy = new Date();
-                hoy.setHours(0, 0, 0, 0);
-
-                qs('#mes-anio').textContent = this.fechaActual.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-
-                const diasGrid = qs('#dias-grid');
-                diasGrid.innerHTML = '';
-
-                let primerDia = new Date(anio, mes, 1).getDay();
-                primerDia = (primerDia === 0) ? 6 : primerDia - 1;
-
-                const ultimoDiaMesAnterior = new Date(anio, mes, 0).getDate();
-                for (let i = 0; i < primerDia; i++) {
-                    const div = document.createElement('div');
-                    div.classList.add('dia-btn', 'disabled');
-                    div.textContent = ultimoDiaMesAnterior - primerDia + 1 + i;
-                    diasGrid.appendChild(div);
-                }
-
-                const diasMesActual = new Date(anio, mes + 1, 0).getDate();
-                for (let i = 1; i <= diasMesActual; i++) {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.classList.add('dia-btn');
-                    btn.textContent = i;
-
-                    const fechaStr = `${anio}-${String(mes + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-                    const fechaBtn = new Date(anio, mes, i);
-                    fechaBtn.setHours(0, 0, 0, 0);
-
-                    if (fechaBtn < hoy || (db_data.bloqueos || []).includes(fechaStr)) {
-                        btn.classList.add('disabled');
-                    } else {
-                        btn.onclick = () => this.seleccionarDia(i, btn);
-                        if (hoy.getDate() === i && hoy.getMonth() === mes && hoy.getFullYear() === anio) {
-                            btn.classList.add('hoy');
-                        }
-                    }
-                    diasGrid.appendChild(btn);
-                }
-            }
-
-            cambiarMes(delta) {
-                this.fechaActual.setMonth(this.fechaActual.getMonth() + delta);
-                this.generarCalendario();
-                qs('#lista-horarios').innerHTML = '';
-            }
-
-            seleccionarDia(dia, btn) {
-                qsa('.dia-btn').forEach(d => d.classList.remove('seleccionado'));
-                btn.classList.add('seleccionado');
-
-                const anio = this.fechaActual.getFullYear();
-                const mes = this.fechaActual.getMonth();
-                this.diaSeleccionado = new Date(anio, mes, dia);
-                this.horarioSeleccionado = null;
-
-                this.generarHorarios(this.diaSeleccionado);
-            }
-
-            generarHorarios(fecha) {
-                const lista = qs('#lista-horarios');
-                lista.innerHTML = '';
-
-                const anio = fecha.getFullYear();
-                const mes = fecha.getMonth();
-                const dia = fecha.getDate();
-                const fechaStr = `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-                const diaSemana = fecha.getDay();
-
-                let turnosDia = 0;
-                if (db_data.diciembre && db_data.diciembre.activo && mes === 11) {
-                    turnosDia = (dia === 24 || dia === 31) ? 2 : Number(db_data.diciembre.turnosNormales || 3);
-                } else {
-                    const confDia = (db_data.horariosRegulares || []).find(h => Number(h.dia) === diaSemana);
-                    turnosDia = confDia ? Number(confDia.turnos) : 0;
-                }
-
-                const horasBase = getHorasBase(turnosDia);
-                if (horasBase.length === 0) {
-                    lista.innerHTML = '<p style="text-align:center; margin-top:20px; color:var(--text-light);">No trabajamos este día.</p>';
-                    return;
-                }
-
-                const renderTurnos = (citasDia) => {
-                    const ocupadas = citasDia.map(c => c.hora);
-                    lista.innerHTML = '';
-                    horasBase.forEach(hora => {
-                        const item = document.createElement('div');
-                        item.classList.add('horario-item');
-                        if (ocupadas.includes(hora)) {
-                            item.classList.add('ocupado');
-                            item.innerHTML = `<span class="horario-time">${hora}</span><span class="horario-estado">Ocupado</span>`;
-                        } else {
-                            item.onclick = () => this.seleccionarHorario(hora, item);
-                            item.innerHTML = `<span class="horario-time">${hora}</span><span class="horario-estado">Disponible</span>`;
-                        }
-                        lista.appendChild(item);
-                    });
-                };
-
-                renderTurnos(citasCache.filter(c => c.fecha === fechaStr));
-
-                if (db) {
-                    db.collection('citas').where('fecha', '==', fechaStr).get()
-                        .then(snap => {
-                            const frescas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                            renderTurnos(frescas);
-                        })
-                        .catch(() => {});
-                }
-            }
-
-            seleccionarHorario(hora, item) {
-                qsa('.horario-item').forEach(i => i.style.border = '1px solid var(--border)');
-                item.style.border = '2px solid var(--accent)';
-                this.horarioSeleccionado = hora;
-                this.servicioSeleccionado = null;
-                this.retiroActivo = false;
-                this.irAFormulario();
-            }
-
-            irAFormulario() {
-                const fechaF = this.diaSeleccionado.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-                qs('#resumen-fecha-hora').textContent = `${fechaF} a las ${this.horarioSeleccionado}`;
-
-                const precioRet = Number(db_data.precioRetiro ?? 3);
-                qs('#precio-retiro-label').textContent = precioRet;
-                qs('#precio-retiro-valor').textContent = precioRet;
-                qs('#retiro-card').classList.remove('seleccionado');
-
-                this.generarListaServicios();
-                this.actualizarResumen();
-                this.cambiarVista('formulario-view');
-            }
-
-            generarListaServicios() {
-                const lista = qs('#servicios-lista');
-                lista.innerHTML = '<h4>Selecciona el sistema o servicio principal</h4>';
-
-                const sistemas = (db_data.servicios || []).filter(s => s.tipo === 'sistema');
-                sistemas.forEach(s => {
-                    const card = document.createElement('div');
-                    card.classList.add('servicio-card');
-                    card.id = `serv-${s.id}`;
-                    card.onclick = () => this.seleccionarServicio(s, card);
-                    card.innerHTML = `
-                        <div class="servicio-info"><h3>${s.nombre}</h3></div>
-                        <div class="servicio-precio">${formatPrice(s.precio)}</div>
-                    `;
-                    lista.appendChild(card);
-                });
-
-                const extras = (db_data.servicios || []).filter(s => s.tipo === 'extra');
-                if (extras.length > 0) {
-                    lista.innerHTML += '<h4 style="margin-top: 15px;">Adicionales</h4>';
-                    extras.forEach(s => {
-                        const card = document.createElement('div');
-                        card.classList.add('adicional-card');
-                        card.id = `extra-${s.id}`;
-                        card.onclick = () => this.seleccionarExtra(card);
-                        card.innerHTML = `
-                            <h4>${s.nombre}</h4>
-                            <span class="servicio-precio">${formatPrice(s.precio)}</span>
-                        `;
-                        lista.appendChild(card);
-                    });
-                }
-            }
-
-            seleccionarServicio(s, card) {
-                qsa('.servicio-card').forEach(c => c.classList.remove('seleccionado'));
-                card.classList.add('seleccionado');
-                this.servicioSeleccionado = s;
-                this.actualizarResumen();
-            }
-
-            seleccionarExtra(card) {
-                card.classList.toggle('seleccionado');
-                this.actualizarResumen();
-            }
-
-            toggleRetiro() {
-                this.retiroActivo = !this.retiroActivo;
-                qs('#retiro-card').classList.toggle('seleccionado', this.retiroActivo);
-                this.actualizarResumen();
-            }
-
-            actualizarResumen() {
-                let subtotal = 0;
-                const nombres = [];
-
-                if (this.servicioSeleccionado) {
-                    subtotal += Number(this.servicioSeleccionado.precio || 0);
-                    nombres.push(this.servicioSeleccionado.nombre);
-                }
-
-                qsa('.adicional-card.seleccionado').forEach(card => {
-                    const id = card.id.replace('extra-', '');
-                    const extra = (db_data.servicios || []).find(s => s.id === id);
-                    if (extra) {
-                        subtotal += Number(extra.precio || 0);
-                        nombres.push(extra.nombre);
-                    }
-                });
-
-                const precioRet = this.retiroActivo ? Number(db_data.precioRetiro ?? 3) : 0;
-                const total = subtotal + precioRet;
-                const abono = total * 0.5;
-
-                this.serviciosNombresFinal = nombres.join(' + ');
-                this.totalFinal = total;
-
-                qs('#resumen-subtotal').textContent = formatPrice(subtotal);
-                qs('#resumen-retiro').textContent = formatPrice(precioRet);
-                qs('#resumen-total').textContent = formatPrice(total);
-                qs('#resumen-abono').textContent = formatPrice(abono);
-            }
-
-            finalizarReserva() {
-                const nombre = qs('#cliente-nombre').value.trim();
-                const telefono = qs('#cliente-telefono').value.trim();
-
-                qs('#error-nombre').style.display = nombre ? 'none' : 'block';
-                qs('#error-telefono').style.display = telefono.length >= 7 ? 'none' : 'block';
-
-                if (!this.servicioSeleccionado) {
-                    alert('Por favor selecciona un servicio.');
-                    return;
-                }
-                if (!nombre || telefono.length < 7) return;
-
-                const anio = this.diaSeleccionado.getFullYear();
-                const mes = this.diaSeleccionado.getMonth();
-                const dia = this.diaSeleccionado.getDate();
-                const fechaStr = `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-
-                this.citaPendiente = {
-                    fecha: fechaStr,
-                    hora: this.horarioSeleccionado,
-                    timestamp: new Date(anio, mes, dia).getTime(),
-                    servicioNombre: this.serviciosNombresFinal,
-                    total: this.totalFinal,
-                    abono: this.totalFinal * 0.5,
-                    nombre,
-                    telefono
-                };
-
-                this.mostrarConfirmacion();
-            }
-
-            mostrarConfirmacion() {
-                const c = this.citaPendiente;
-                const fechaF = this.diaSeleccionado.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
-
-                qs('#conf-nombre').textContent = c.nombre;
-                qs('#conf-fecha-hora').textContent = `${fechaF} a las ${c.hora}`;
-                qs('#conf-servicio').textContent = c.servicioNombre;
-                qs('#conf-total').textContent = formatPrice(c.total);
-                qs('#conf-abono').textContent = formatPrice(c.abono);
-
-                qs('#data-ci').textContent = db_data.pagoMovil?.ci || 'No configurado';
-                qs('#data-tlf').textContent = db_data.pagoMovil?.tlf || 'No configurado';
-                qs('#data-banco').textContent = db_data.pagoMovil?.banco || 'No configurado';
-
-                this.cambiarVista('confirmacion-view');
-            }
-
-            enviarWhatsApp() {
-                if (!this.citaPendiente) return;
-                const c = this.citaPendiente;
-                const fechaF = new Date(c.timestamp).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
-                const waNum = (db_data.pagoMovil?.whatsapp || '').replace(/\D/g, '');
-                const mensaje = `Hola YeniNailArt Lash&Brow! Soy ${c.nombre} (${c.telefono}). Agendé una cita para ${c.servicioNombre} el ${fechaF} a las ${c.hora}. Total: ${formatPrice(c.total)} | Abono 50%: ${formatPrice(c.abono)}.`;
-
-                const abrirWa = () => {
-                    if (waNum) {
-                        window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(mensaje)}`, '_blank');
-                    } else {
-                        alert('Cita guardada. Configura tu número de WhatsApp en el panel Admin para abrir el chat automáticamente.');
-                    }
-                    qs('#cliente-nombre').value = '';
-                    qs('#cliente-telefono').value = '';
-                    this.citaPendiente = null;
-                    this.volverAInicio();
-                };
-
-                citasCache.push(c);
-
-                if (db) {
-                    mostrarCargando('Guardando cita...');
-                    db.collection('citas').add({
-                        ...c,
-                        creado: firebase.firestore.FieldValue.serverTimestamp()
-                    })
-                    .then(() => {
-                        ocultarCargando();
-                        abrirWa();
-                    })
-                    .catch(err => {
-                        ocultarCargando();
-                        console.error(err);
-                        alert('No se pudo guardar en Firebase. Revisa las reglas de Firestore.');
-                    });
-                } else {
-                    abrirWa();
-                }
-            }
-        }
-
-        class Admin {
-            constructor() {
-                this.autenticado = false;
-            }
-
-            login() {
-                const pass = qs('#admin-pass').value;
-                if (pass === (db_data.adminPass || '1234')) {
-                    this.autenticado = true;
-                    qs('#admin-pass').value = '';
-                    qs('#error-pass').style.display = 'none';
-                    this.iniciarPanel();
-                    app.cambiarVista('admin-panel-view');
-                } else {
-                    qs('#error-pass').style.display = 'block';
-                }
-            }
-
-            logout() {
-                this.autenticado = false;
-                app.volverAInicio();
-            }
-
-            mostrarSeccion(id, btnEl) {
-                qsa('.admin-section').forEach(s => s.classList.remove('active'));
-                qsa('.admin-nav-btn').forEach(b => b.classList.remove('active'));
-                qs(`#admin-${id}`).classList.add('active');
-                if (btnEl) btnEl.classList.add('active');
-
-                if (id === 'citas') this.cargarCitasAdmin();
-                if (id === 'horarios') this.cargarHorariosAdmin();
-                if (id === 'diciembre') this.cargarDiciembreAdmin();
-                if (id === 'servicios') this.cargarServiciosAdmin();
-                if (id === 'config') this.cargarPagoAdmin();
-            }
-
-            iniciarPanel() {
-                this.cargarCitasAdmin();
-            }
-
-            cargarCitasAdmin() {
-                const lista = qs('#lista-citas-admin');
-                const renderLista = (items) => {
-                    lista.innerHTML = '';
-                    if (!items || items.length === 0) {
-                        lista.innerHTML = '<p style="color:var(--text-light);">No hay citas registradas.</p>';
-                        return;
-                    }
-                    items.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-                    items.forEach(c => {
-                        const fechaF = new Date(c.timestamp).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
-                        const telLimpio = (c.telefono || '').replace(/\D/g, '');
-                        const waLink = telLimpio.startsWith('58') ? telLimpio : `58${telLimpio.replace(/^0/, '')}`;
-                        const card = document.createElement('div');
-                        card.classList.add('cita-admin-card');
-                        card.innerHTML = `
-                            <div class="cita-header">
-                                <span>${fechaF} - ${c.hora}</span>
-                                <span style="color:#9c7a14;">${formatPrice(c.total)}</span>
-                            </div>
-                            <div style="font-size:0.9rem;">
-                                <strong>${c.nombre}</strong> - <span>${c.telefono}</span><br>
-                                <em>${c.servicioNombre}</em>
-                            </div>
-                            <div class="cita-acciones">
-                                ${c.id ? `<button class="btn-admin btn-eliminar" onclick="admin.eliminarCita('${c.id}')">Eliminar</button>` : ''}
-                                <a href="https://wa.me/${waLink}" class="btn-admin btn-whatsapp" target="_blank">WhatsApp</a>
-                            </div>
-                        `;
-                        lista.appendChild(card);
-                    });
-                };
-
-                renderLista(citasCache);
-
-                if (db) {
-                    db.collection('citas').get().then(snap => {
-                        citasCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                        renderLista(citasCache);
-                    }).catch(() => {});
-                }
-            }
-
-            eliminarCita(id) {
-                if (!confirm('¿Eliminar esta cita?')) return;
-                citasCache = citasCache.filter(c => c.id !== id);
-                this.cargarCitasAdmin();
-                if (db) {
-                    db.collection('citas').doc(id).delete().catch(() => {});
-                }
-            }
-
-            cargarHorariosAdmin() {
-                const grid = qs('#config-horarios-grid');
-                grid.innerHTML = '';
-                ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].forEach((nombre, index) => {
-                    const h = (db_data.horariosRegulares || []).find(x => Number(x.dia) === index) || { turnos: 0 };
-                    grid.innerHTML += `
-                        <div class="horario-config-grid">
-                            <label class="form-label">${nombre}</label>
-                            <input type="number" id="config-dia-${index}" class="form-input" value="${h.turnos}" min="0" max="3" style="padding: 6px; width: 70px;">
-                        </div>
-                    `;
-                });
-                qs('#lista-bloqueos').textContent = (db_data.bloqueos && db_data.bloqueos.length > 0) ? db_data.bloqueos.join(', ') : 'Ninguno';
-            }
-
-            guardarHorarios() {
-                for (let i = 0; i <= 6; i++) {
-                    const val = parseInt(qs(`#config-dia-${i}`).value, 10);
-                    const existente = db_data.horariosRegulares.find(x => Number(x.dia) === i);
-                    if (existente) {
-                        existente.turnos = isNaN(val) ? 0 : Math.min(3, Math.max(0, val));
-                    }
-                }
-                this.guardarGlobal('Horarios guardados.');
-            }
-
-            bloquearDia() {
-                const fecha = qs('#admin-bloqueo-fecha').value;
-                if (!fecha) return;
-                db_data.bloqueos = db_data.bloqueos || [];
-                if (!db_data.bloqueos.includes(fecha)) {
-                    db_data.bloqueos.push(fecha);
-                    db_data.bloqueos.sort();
-                    this.cargarHorariosAdmin();
-                    this.guardarGlobal('Día bloqueado.');
-                }
-            }
-
-            cargarDiciembreAdmin() {
-                qs('#diciembre-turnos-normal').value = db_data.diciembre?.turnosNormales ?? 3;
-            }
-
-            guardarDiciembre() {
-                const val = parseInt(qs('#diciembre-turnos-normal').value, 10);
-                db_data.diciembre = {
-                    activo: true,
-                    turnosNormales: isNaN(val) ? 3 : Math.min(3, Math.max(0, val))
-                };
-                this.guardarGlobal('Configuración de diciembre guardada.');
-            }
-
-            cargarServiciosAdmin() {
-                const lista = qs('#config-servicios-lista');
-                lista.innerHTML = '';
-
-                lista.innerHTML += `
-                    <div class="horario-config-grid" style="grid-template-columns: 1fr auto; margin-bottom: 14px;">
-                        <label class="form-label">Retiro completo ($)</label>
-                        <input type="number" id="serv-precio-retiro" class="form-input" value="${db_data.precioRetiro ?? 3}" min="0" style="padding: 6px; width: 75px;">
-                    </div>
-                `;
-
-                ['sistema', 'extra'].forEach(tipo => {
-                    lista.innerHTML += `<h4 style="text-transform:capitalize; margin-top:12px; margin-bottom:8px;">${tipo}s</h4>`;
-                    (db_data.servicios || []).filter(s => s.tipo === tipo).forEach(s => {
-                        lista.innerHTML += `
-                            <div class="horario-config-grid" style="grid-template-columns: 1fr auto auto;">
-                                <input type="text" id="serv-nombre-${s.id}" class="form-input" value="${s.nombre}" style="padding: 6px;">
-                                <input type="number" id="serv-precio-${s.id}" class="form-input" value="${s.precio}" min="0" style="padding: 6px; width: 75px;">
-                                <span style="cursor:pointer; color:#dc3545; font-weight:700;" onclick="admin.eliminarServicio('${s.id}')">✕</span>
-                            </div>
-                        `;
-                    });
-                });
-
-                lista.innerHTML += `<button type="button" class="nav-btn" style="margin-top:10px;" onclick="admin.agregarServicio()">+ Añadir Servicio</button>`;
-            }
-
-            agregarServicio() {
-                const nombre = prompt('Nombre del servicio:');
-                if (!nombre) return;
-                const tipoInput = (prompt('Escribe "sistema" o "extra":') || 'sistema').toLowerCase().trim();
-                const tipo = tipoInput === 'extra' ? 'extra' : 'sistema';
-                const precio = parseInt(prompt('Precio en $:'), 10);
-                db_data.servicios.push({
-                    id: `srv_${Date.now()}`,
-                    nombre: nombre.trim(),
-                    precio: isNaN(precio) ? 0 : precio,
-                    tipo
-                });
-                this.cargarServiciosAdmin();
-            }
-
-            eliminarServicio(id) {
-                db_data.servicios = (db_data.servicios || []).filter(s => s.id !== id);
-                this.cargarServiciosAdmin();
-            }
-
-            guardarServicios() {
-                const retVal = parseInt(qs('#serv-precio-retiro').value, 10);
-                db_data.precioRetiro = isNaN(retVal) ? 3 : retVal;
-
-                (db_data.servicios || []).forEach(s => {
-                    const elNombre = qs(`#serv-nombre-${s.id}`);
-                    const elPrecio = qs(`#serv-precio-${s.id}`);
-                    if (elNombre) s.nombre = elNombre.value.trim();
-                    if (elPrecio) {
-                        const p = parseInt(elPrecio.value, 10);
-                        s.precio = isNaN(p) ? 0 : p;
-                    }
-                });
-                this.guardarGlobal('Servicios y precios guardados.');
-            }
-
-            cargarPagoAdmin() {
-                qs('#pago-ci').value = db_data.pagoMovil?.ci || '';
-                qs('#pago-tlf').value = db_data.pagoMovil?.tlf || '';
-                qs('#pago-banco').value = db_data.pagoMovil?.banco || '';
-                qs('#whatsapp-recepcion').value = db_data.pagoMovil?.whatsapp || '';
-                qs('#admin-pass-config').value = db_data.adminPass || '1234';
-            }
-
-            guardarPago() {
-                db_data.pagoMovil = {
-                    ci: qs('#pago-ci').value.trim(),
-                    tlf: qs('#pago-tlf').value.trim(),
-                    banco: qs('#pago-banco').value.trim(),
-                    whatsapp: qs('#whatsapp-recepcion').value.trim()
-                };
-                const nuevaPass = qs('#admin-pass-config').value.trim();
-                if (nuevaPass) db_data.adminPass = nuevaPass;
-                this.guardarGlobal('Configuración guardada.');
-            }
-
-            guardarGlobal(mensaje) {
-                if (!db) {
-                    alert(`${mensaje} (modo local)`);
-                    return;
-                }
-                db.collection('config').doc('general').set(db_data, { merge: true })
-                    .then(() => alert(mensaje))
-                    .catch(err => {
-                        console.error(err);
-                        alert('Error al guardar en Firebase.');
-                    });
-            }
-        }
-
-        const app = new App();
-        const admin = new Admin();
-
-        (function arrancarFirebase() {
-            if (typeof firebase === 'undefined') return;
-            try {
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(FIREBASE_CONFIG);
-                }
-                db = firebase.firestore();
-
-                db.collection('config').doc('general').get().then(doc => {
-                    if (doc.exists) {
-                        db_data = {
-                            ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
-                            ...doc.data(),
-                            pagoMovil: { ...DEFAULT_DATA.pagoMovil, ...(doc.data().pagoMovil || {}) },
-                            diciembre: { ...DEFAULT_DATA.diciembre, ...(doc.data().diciembre || {}) }
-                        };
-                    } else {
-                        db.collection('config').doc('general').set(DEFAULT_DATA).catch(() => {});
-                    }
-                }).catch(() => {});
-
-                db.collection('citas').get().then(snap => {
-                    citasCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                }).catch(() => {});
-            } catch (e) {
-                console.error('Firebase init:', e);
-            }
-        })();
-    </script>
-</body>
-</html>
+                { id: 'gel', nombre: 'Sistema Gel', precio:
