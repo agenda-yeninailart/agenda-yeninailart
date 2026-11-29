@@ -42,6 +42,13 @@
   <style>
     body {
       background-color: #080808;
+      /* Logo de fondo en la agenda con capa oscura */
+      background-image: linear-gradient(rgba(8, 8, 8, 0.85), rgba(8, 8, 8, 0.85)), url('assets/poster.jpg');
+      background-size: cover;
+      background-position: center top;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      
       color: #FFFFFF;
       font-family: 'Plus Jakarta Sans', sans-serif;
       overflow-x: hidden;
@@ -105,13 +112,20 @@
     }
 
     /* ========================================================= */
-    /* INTRO VIDEO                                               */
+    /* INTRO VIDEO CON LOGO DE FONDO                             */
     /* ========================================================= */
     .intro-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #000;
+      
+      /* Fondo oscuro semi-transparente sobre el logo */
+      background-color: #080808;
+      background-image: linear-gradient(rgba(8, 8, 8, 0.75), rgba(8, 8, 8, 0.85)), url('assets/poster.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      
       transition: opacity 0.6s ease;
     }
     .intro-overlay.intro-hidden {
@@ -124,7 +138,8 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      /* 'contain' hace que el video se vea completo, sin recortarse y sin tapar el fondo */
+      object-fit: contain; 
     }
 
     .intro-start {
@@ -151,7 +166,7 @@
       padding: 10px 18px;
       border-radius: 999px;
       border: 1px solid rgba(212, 175, 55, 0.6);
-      background: rgba(0, 0, 0, 0.4);
+      background: rgba(0, 0, 0, 0.6);
       color: #D4AF37;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 14px;
@@ -177,10 +192,6 @@
       width: 0%;
       background: linear-gradient(90deg, #D4AF37, #F3E5AB);
       transition: width 0.2s linear;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .intro-overlay { display: none; }
     }
   </style>
 </head>
@@ -712,11 +723,22 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'yeninailart-salon-app';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    // =========================================================
+    // CONFIGURACIÓN REAL DE FIREBASE
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAnuBA9oDwkY3A3Cabc1nNt7h4Tvx3gKQE",
+      authDomain: "yeninailart-1f799.firebaseapp.com",
+      projectId: "yeninailart-1f799",
+      storageBucket: "yeninailart-1f799.firebasestorage.app",
+      messagingSenderId: "522133150471",
+      appId: "1:522133150471:web:a0a428c4f5efb5e5ee43a2"
+    };
+
+    const appId = 'yeninailart-salon-app';
 
     let app, auth, db, currentUser = null;
     let useMemoryFallback = false;
@@ -764,11 +786,6 @@
       loadLocalCache();
       hideLoaderAndShowApp();
 
-      if (!firebaseConfig) {
-        useMemoryFallback = true;
-        return;
-      }
-
       try {
         app = initializeApp(firebaseConfig);
         auth = getAuth(app);
@@ -778,11 +795,7 @@
           setTimeout(() => reject(new Error('Tiempo de espera agotado')), 3500)
         );
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await Promise.race([signInWithCustomToken(auth, __initial_auth_token), authTimeout]);
-        } else {
-          await Promise.race([signInAnonymously(auth), authTimeout]);
-        }
+        await Promise.race([signInAnonymously(auth), authTimeout]);
 
         onAuthStateChanged(auth, async (user) => {
           if (user) {
@@ -1783,7 +1796,7 @@
     (function () {
       const INTRO_CONFIG = {
         skipButtonDelay: 2,       // segundos antes de mostrar "Saltar ›"
-        showOncePerSession: true, // true = 1 vez por sesión del navegador
+        showOncePerSession: false, // ¡OJO! Dejalo en false para probar. Cámbialo a true después.
         sessionKey: 'yeni_intro_vista'
       };
 
@@ -1795,10 +1808,7 @@
 
       if (!intro || !video) return;
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        intro.remove();
-        return;
-      }
+      // ELIMINADO EL BLOQUE DE PREFERS-REDUCED-MOTION
 
       if (INTRO_CONFIG.showOncePerSession &&
           sessionStorage.getItem(INTRO_CONFIG.sessionKey) === '1') {
