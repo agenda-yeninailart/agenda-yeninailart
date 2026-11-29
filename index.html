@@ -569,6 +569,9 @@
       document.getElementById('landing-view').classList.remove('hidden');
       document.getElementById('landing-view').classList.add('flex');
       
+      // FORZAMOS EL RENDERIZADO INICIAL DE LOS SERVICIOS Y EL CALENDARIO
+      refreshAllUI();
+      
       try {
         app = initializeApp(firebaseConfig);
         auth = getAuth(app); db = getFirestore(app);
@@ -582,6 +585,7 @@
         });
       } catch (err) {
         useMemoryFallback = true;
+        refreshAllUI();
       }
     }
 
@@ -591,7 +595,8 @@
         const cachedConfig = localStorage.getItem('yeni_salon_config');
         if (cachedConfig) {
           const data = JSON.parse(cachedConfig);
-          if (data.services) state.services = data.services;
+          // PROTECCIÓN: Solo sobrescribir si hay servicios válidos
+          if (data.services && data.services.length > 0) state.services = data.services;
           if (data.extras) state.extras = data.extras;
           if (data.weeklySchedule) state.weeklySchedule = data.weeklySchedule;
           if (data.blockedDates) state.blockedDates = data.blockedDates;
@@ -656,9 +661,10 @@
     window.openBookingWizard = function() {
       currentWizardStep = 1;
       updateWizardUI();
+      renderCalendar();
+      renderClientServices(); // FORZAMOS EL RENDERIZADO AL ABRIR EL MODAL
       document.getElementById('booking-wizard-modal').classList.remove('hidden');
       document.getElementById('booking-wizard-modal').classList.add('flex');
-      renderCalendar();
     };
 
     window.closeBookingWizard = function() {
