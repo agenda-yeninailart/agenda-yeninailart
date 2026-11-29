@@ -88,6 +88,53 @@
     .step-content { display: none; animation: fadeIn 0.3s ease-out forwards; }
     .step-content.active { display: block; }
 
+    /* ESTILOS DE LA GALERÍA (CARRUSEL HORIZONTAL) */
+    .gallery-scroll {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; /* Firefox */
+    }
+    .gallery-scroll::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+    .gallery-item {
+      flex: 0 0 auto;
+      width: 140px;
+      height: 190px;
+      scroll-snap-align: center;
+      border-radius: 1rem;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      cursor: pointer;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .gallery-item:active img { transform: scale(0.95); }
+
+    /* LIGHTBOX (FOTO EXPANDIDA) */
+    #lightbox {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(0, 0, 0, 0.95);
+      display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(5px);
+    }
+    #lightbox.active { display: flex; }
+    #lightbox img {
+      max-width: 95%; max-height: 85vh;
+      border-radius: 1rem;
+      border: 2px solid #D4AF37;
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+    }
+    #lightbox-close {
+      position: absolute; top: 20px; right: 25px;
+      color: #D4AF37; font-size: 30px; cursor: pointer;
+    }
+
     /* INTRO VIDEO */
     .intro-overlay {
       position: fixed; inset: 0; z-index: 9999;
@@ -130,6 +177,12 @@
     <div class="intro-progress"><div id="introProgressBar" class="intro-progress__bar"></div></div>
   </section>
 
+  <!-- LIGHTBOX -->
+  <div id="lightbox" onclick="closeLightbox()">
+    <i class="fa-solid fa-xmark" id="lightbox-close"></i>
+    <img id="lightbox-img" src="" alt="Trabajo ampliado">
+  </div>
+
   <!-- TOAST -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-[10000] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -151,7 +204,7 @@
   </header>
 
   <!-- CONTENIDO PRINCIPAL -->
-  <main class="flex-grow flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-4 py-10">
+  <main class="flex-grow flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-4 py-8">
     
     <!-- CARGADOR Y LANDING PAGE -->
     <div id="app-loader" class="flex flex-col items-center justify-center py-10 text-center">
@@ -159,16 +212,47 @@
       <p class="text-gold-light text-sm tracking-wide">Cargando disponibilidad...</p>
     </div>
 
-    <div id="landing-view" class="hidden flex-col items-center justify-center text-center animate-fade-in space-y-6">
-      <h2 class="font-serif text-2xl sm:text-3xl text-white font-semibold">Agenda tu cita ahora</h2>
-      <p class="text-gray-400 text-sm max-w-sm">Haz clic en el botón de abajo para abrir el calendario y elegir tu turno.</p>
-      <button onclick="openBookingWizard()" class="btn-gold px-10 py-4 rounded-full text-lg tracking-wider flex items-center gap-3 shadow-2xl">
+    <div id="landing-view" class="hidden flex-col items-center justify-center text-center animate-fade-in w-full">
+      
+      <h2 class="font-serif text-2xl sm:text-3xl text-white font-semibold mb-2">Agenda tu cita ahora</h2>
+      <p class="text-gray-400 text-sm max-w-sm mb-6">Haz clic en el botón de abajo para abrir el calendario y elegir tu turno.</p>
+      
+      <button onclick="openBookingWizard()" class="btn-gold px-10 py-4 rounded-full text-lg tracking-wider flex items-center gap-3 shadow-2xl mb-10">
         <i class="fa-regular fa-calendar-check"></i>
         <span>Reservar mi Cita</span>
       </button>
+
+      <!-- GALERÍA DE TRABAJOS -->
+      <div class="w-full max-w-lg mb-4">
+        <div class="flex items-center justify-between mb-3 px-2">
+          <h3 class="font-serif text-lg text-gold-light font-semibold">Nuestros Trabajos</h3>
+          <span class="text-[10px] text-gray-400 uppercase tracking-widest"><i class="fa-solid fa-arrow-left mr-1"></i> Desliza <i class="fa-solid fa-arrow-right ml-1"></i></span>
+        </div>
+        
+        <div class="gallery-scroll gap-3 px-2 pb-2">
+          
+          <div class="gallery-item shadow-lg" onclick="openLightbox('assets/galeria1.jpg')">
+            <img src="assets/galeria1.jpg" alt="Trabajo 1" onerror="this.src='assets/poster.jpg'">
+          </div>
+
+          <div class="gallery-item shadow-lg" onclick="openLightbox('assets/galeria2.jpg')">
+            <img src="assets/galeria2.jpg" alt="Trabajo 2" onerror="this.src='assets/poster.jpg'">
+          </div>
+
+          <div class="gallery-item shadow-lg" onclick="openLightbox('assets/galeria3.jpg')">
+            <img src="assets/galeria3.jpg" alt="Trabajo 3" onerror="this.src='assets/poster.jpg'">
+          </div>
+
+          <div class="gallery-item shadow-lg" onclick="openLightbox('assets/galeria4.jpg')">
+            <img src="assets/galeria4.jpg" alt="Trabajo 4" onerror="this.src='assets/poster.jpg'">
+          </div>
+
+        </div>
+      </div>
+
     </div>
 
-    <!-- VISTA ADMIN (Oculta por defecto) -->
+    <!-- VISTA ADMIN -->
     <div id="admin-panel-view" class="hidden w-full space-y-6 animate-fade-in">
       <div class="bg-charcoal p-4 sm:p-5 rounded-3xl gold-border-strong flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -319,13 +403,10 @@
     <p class="text-xs text-gray-500 mt-1">Atención exclusiva previa cita • Pago móvil 50% requerido</p>
   </footer>
 
-  <!-- ========================================================= -->
-  <!-- MODAL: WIZARD DE RESERVA (PASO A PASO)                    -->
-  <!-- ========================================================= -->
+  <!-- MODAL WIZARD -->
   <div id="booking-wizard-modal" class="fixed inset-0 z-[9000] hidden items-end sm:items-center justify-center bg-black/90 backdrop-blur-md">
     <div class="bg-charcoal w-full max-w-lg sm:rounded-3xl rounded-t-3xl gold-border-strong shadow-2xl flex flex-col h-[90vh] sm:h-auto sm:max-h-[90vh] relative animate-fade-in overflow-hidden">
       
-      <!-- CABECERA DEL MODAL -->
       <div class="p-4 border-b border-white/10 flex items-center justify-between bg-obsidian/50 sticky top-0 z-10">
         <h3 class="font-luxury text-lg text-gold-light font-bold">Agendar Cita</h3>
         <button onclick="closeBookingWizard()" class="w-8 h-8 rounded-full bg-surface text-gray-400 hover:text-white flex items-center justify-center transition-colors">
@@ -333,7 +414,6 @@
         </button>
       </div>
 
-      <!-- INDICADOR DE PROGRESO -->
       <div class="p-3 border-b border-white/5 bg-charcoal">
         <div class="flex items-center justify-between text-[10px] sm:text-xs font-semibold px-2">
           <div id="wiz-pill-1" class="flex items-center gap-1.5 text-gold-light transition-colors"><span class="w-5 h-5 rounded-full bg-gold text-obsidian flex items-center justify-center">1</span> Fecha</div>
@@ -344,10 +424,8 @@
         </div>
       </div>
 
-      <!-- CUERPO SCROLLEABLE DEL MODAL -->
       <div id="wizard-body" class="p-4 sm:p-6 overflow-y-auto flex-grow custom-scrollbar relative" style="scroll-behavior: smooth;">
         
-        <!-- PASO 1: FECHA Y HORA -->
         <div id="step-content-1" class="step-content active space-y-4">
           <div class="flex items-center justify-between mb-2">
             <h4 class="font-serif text-base text-white font-semibold">1. Elige el Día y Turno</h4>
@@ -371,7 +449,6 @@
           </div>
         </div>
 
-        <!-- PASO 2: SERVICIOS -->
         <div id="step-content-2" class="step-content space-y-4">
           <h4 class="font-serif text-base text-white font-semibold mb-2">2. Selecciona tu Servicio</h4>
           
@@ -395,7 +472,6 @@
           </div>
         </div>
 
-        <!-- PASO 3: DATOS Y PAGO -->
         <div id="step-content-3" class="step-content space-y-4">
           <h4 class="font-serif text-base text-white font-semibold mb-2">3. Resumen y Pago</h4>
           
@@ -419,7 +495,6 @@
                 <span class="text-[10px] uppercase tracking-wider text-gold font-bold">Abono 50%</span>
                 <span id="summary-deposit-usd" class="text-sm font-extrabold text-gold-light">$0.00</span>
               </div>
-              <!-- TEXTO QUE JUSTIFICA EL ABONO -->
               <p class="text-[9px] text-gray-400 leading-tight mb-2">
                 * Este abono es obligatorio para garantizar tu espacio y se descuenta del total el día de tu cita.
               </p>
@@ -453,7 +528,6 @@
         </div>
       </div>
 
-      <!-- BOTONES DE NAVEGACIÓN -->
       <div class="p-4 border-t border-white/10 bg-obsidian/80 flex gap-3 sticky bottom-0 z-10">
         <button id="btn-wizard-prev" onclick="prevWizardStep()" class="hidden px-4 py-3 rounded-xl bg-surface text-gray-300 text-xs font-semibold hover:bg-white/10 transition-colors">
           Volver
@@ -660,7 +734,14 @@
       }
     }
 
-    // --- WIZARD LOGIC ---
+    window.openLightbox = function(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('active');
+    }
+    window.closeLightbox = function() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+
     window.openBookingWizard = function() {
       currentWizardStep = 1;
       updateWizardUI();
@@ -719,7 +800,6 @@
       }
     }
 
-    // --- CALENDAR & SLOTS ---
     function formatDateISO(y, m, d) { return `${y}-${String(m+1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
     function formatHumanDate(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     
@@ -779,7 +859,6 @@
       });
     }
 
-    // --- SERVICES ---
     function renderClientServices() {
       const container = document.getElementById('services-list-container'); if (!container) return;
       document.getElementById('removal-price-badge').textContent = `+$${state.extras.removalPrice}`;
@@ -812,7 +891,6 @@
       return { service, price, hasRemoval, remTotal, total, deposit };
     };
 
-    // --- SUBMIT BOOKING ---
     window.submitBooking = async function(e) {
       if (e) e.preventDefault();
       if (!state.selectedDate || !state.selectedSlot) { showToast("Falta fecha/hora.", "error"); return; }
@@ -872,7 +950,6 @@
       document.getElementById('confirmation-modal').classList.remove('flex');
     };
 
-    // --- ADMIN & TOASTS ---
     window.showToast = function(msg, type = 'info') {
       const container = document.getElementById('toast-container'); const toast = document.createElement('div');
       const isErr = type === 'error';
@@ -881,7 +958,6 @@
       container.appendChild(toast); setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3800);
     };
 
-    // ADMIN
     window.openAdminModal = function() {
       const modal = document.getElementById('admin-auth-modal');
       if (!state.adminAuth || !state.adminAuth.password) { document.getElementById('admin-setup-form').classList.remove('hidden'); document.getElementById('admin-login-form').classList.add('hidden'); }
