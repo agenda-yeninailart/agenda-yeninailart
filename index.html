@@ -419,6 +419,11 @@
                 <span class="text-[10px] uppercase tracking-wider text-gold font-bold">Abono 50%</span>
                 <span id="summary-deposit-usd" class="text-sm font-extrabold text-gold-light">$0.00</span>
               </div>
+              <!-- TEXTO QUE JUSTIFICA EL ABONO -->
+              <p class="text-[9px] text-gray-400 leading-tight mb-2">
+                * Este abono es obligatorio para garantizar tu espacio y se descuenta del total el día de tu cita.
+              </p>
+              
               <p class="text-[10px] text-gold-light font-semibold mt-2 mb-1">Datos Pago Móvil:</p>
               <div class="text-[10px] text-gray-300 space-y-0.5">
                 <p><strong>Banco:</strong> Digital de los Trabajadores</p>
@@ -569,7 +574,6 @@
       document.getElementById('landing-view').classList.remove('hidden');
       document.getElementById('landing-view').classList.add('flex');
       
-      // FORZAMOS EL RENDERIZADO INICIAL DE LOS SERVICIOS Y EL CALENDARIO
       refreshAllUI();
       
       try {
@@ -595,7 +599,6 @@
         const cachedConfig = localStorage.getItem('yeni_salon_config');
         if (cachedConfig) {
           const data = JSON.parse(cachedConfig);
-          // PROTECCIÓN: Solo sobrescribir si hay servicios válidos
           if (data.services && data.services.length > 0) state.services = data.services;
           if (data.extras) state.extras = data.extras;
           if (data.weeklySchedule) state.weeklySchedule = data.weeklySchedule;
@@ -662,7 +665,7 @@
       currentWizardStep = 1;
       updateWizardUI();
       renderCalendar();
-      renderClientServices(); // FORZAMOS EL RENDERIZADO AL ABRIR EL MODAL
+      renderClientServices();
       document.getElementById('booking-wizard-modal').classList.remove('hidden');
       document.getElementById('booking-wizard-modal').classList.add('flex');
     };
